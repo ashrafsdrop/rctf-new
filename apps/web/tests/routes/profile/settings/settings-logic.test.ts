@@ -9,7 +9,7 @@ import {
   isProfileDirty,
   type ProfileCurrentUser,
 } from '$routes/profile/settings/settings-logic'
-import { describe, expect, it } from 'bun:test'
+import { describe, expect, it } from 'vitest'
 
 const user: ProfileCurrentUser = {
   name: 'otter-sec',

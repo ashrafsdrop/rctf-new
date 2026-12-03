@@ -6,7 +6,7 @@ import {
   groupChallenges,
   resolveCategory,
 } from '$routes/challenges/list/list-logic'
-import { describe, expect, test } from 'bun:test'
+import { describe, expect, test } from 'vitest'
 
 function makeChallenge(
   overrides: Partial<Challenge> & Pick<Challenge, 'id'>

@@ -10,7 +10,7 @@ import {
   toggleFilterOption,
   type MultiFilter,
 } from '$lib/filters/core'
-import { describe, expect, test } from 'bun:test'
+import { describe, expect, test } from 'vitest'
 
 type Option = { id: string }
 

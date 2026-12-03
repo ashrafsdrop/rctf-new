@@ -35,7 +35,7 @@ import {
   type ChallengeInfo,
   type ChallengeSource,
 } from '$routes/scores/model/transforms'
-import { describe, expect, test } from 'bun:test'
+import { describe, expect, test } from 'vitest'
 
 function makeSource(overrides: Partial<ChallengeSource>): ChallengeSource {
   return {

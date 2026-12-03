@@ -1,5 +1,5 @@
 import { addTag, removeLastTag, removeTag } from '$lib/ui/tag-input-logic'
-import { describe, expect, it } from 'bun:test'
+import { describe, expect, it } from 'vitest'
 
 describe('addTag', () => {
   it('trims and appends', () => {

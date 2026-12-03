@@ -3,7 +3,7 @@ import {
   validateAdminBotInput,
   type AdminBotLogEntry,
 } from '$lib/utils/admin-bot-logs'
-import { describe, expect, test } from 'bun:test'
+import { describe, expect, test } from 'vitest'
 
 describe('parseAdminBotLogs', () => {
   test('parses a valid line into every field', () => {

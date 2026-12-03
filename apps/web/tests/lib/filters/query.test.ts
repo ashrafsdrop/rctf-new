@@ -1,7 +1,7 @@
 import type { MultiFilter } from '$lib/filters/core'
 import { addFilterParams, addTimeRangeParams } from '$lib/filters/query'
 import { createTimeRangeFilter } from '$lib/filters/time'
-import { describe, expect, test } from 'bun:test'
+import { describe, expect, test } from 'vitest'
 
 type Option = { id: string }
 

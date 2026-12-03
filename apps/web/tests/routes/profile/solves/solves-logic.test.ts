@@ -12,7 +12,7 @@ import {
   sortRowsByMode,
   type DisplayRow,
 } from '$routes/profile/solves/solves-logic'
-import { describe, expect, test } from 'bun:test'
+import { describe, expect, test } from 'vitest'
 
 function solve(
   overrides: Partial<ProfileSolve> & { id: string }

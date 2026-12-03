@@ -15,7 +15,7 @@ import {
   type ProfileDynamicScore,
   type ProfileSolve,
 } from '$routes/profile/analytics/analytics-data'
-import { describe, expect, test } from 'bun:test'
+import { describe, expect, test } from 'vitest'
 
 const msPerMinute = 60 * 1000
 const msPerHour = 60 * msPerMinute

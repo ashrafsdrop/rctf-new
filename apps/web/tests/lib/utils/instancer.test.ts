@@ -4,7 +4,7 @@ import {
   instancePollInterval,
   type InstancerEndpoint,
 } from '$lib/utils/instancer'
-import { describe, expect, test } from 'bun:test'
+import { describe, expect, test } from 'vitest'
 
 const endpoint = (
   overrides: Partial<InstancerEndpoint> & Pick<InstancerEndpoint, 'kind'>

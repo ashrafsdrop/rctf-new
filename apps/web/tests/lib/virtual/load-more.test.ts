@@ -1,5 +1,5 @@
 import { evaluateLoadMore, type LoadMoreInput } from '$lib/virtual/load-more'
-import { describe, expect, test } from 'bun:test'
+import { describe, expect, test } from 'vitest'
 
 const base: LoadMoreInput = {
   lastVisibleIndex: 95,

@@ -3,7 +3,7 @@ import {
   resolveHoverTarget,
   type HoverTargetFacts,
 } from '$routes/scores/leaderboard/hover-state'
-import { describe, expect, test } from 'bun:test'
+import { describe, expect, test } from 'vitest'
 
 function makeFacts(
   overrides: Partial<HoverTargetFacts> = {}

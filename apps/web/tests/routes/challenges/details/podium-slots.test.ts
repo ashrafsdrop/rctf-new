@@ -6,7 +6,7 @@ import {
   type PodiumSelf,
   type PodiumSlot,
 } from '$routes/challenges/details/podium-slots'
-import { describe, expect, test } from 'bun:test'
+import { describe, expect, test } from 'vitest'
 
 const entry = (id: string, isSelf = false, detail = ''): PodiumEntry => ({
   userId: id,

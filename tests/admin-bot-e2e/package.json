@@ -6,7 +6,8 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "hono": "4.13.13"
+    "hono": "4.13.13",
+    "jsdom": "^31.0.1"
   },
   "devDependencies": {
     "@types/node": "24.10.9"

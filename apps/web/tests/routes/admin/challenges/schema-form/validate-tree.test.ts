@@ -9,7 +9,7 @@ import {
   validateTree,
   type ValidationFinding,
 } from '$routes/admin/challenges/schema-form/validate-tree'
-import { describe, expect, it } from 'bun:test'
+import { describe, expect, it } from 'vitest'
 
 const healthcheckSchema: JsonSchema = {
   anyOf: [

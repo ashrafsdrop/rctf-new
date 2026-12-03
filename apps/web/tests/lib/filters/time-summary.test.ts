@@ -1,6 +1,6 @@
 import { createTimeRangeFilter } from '$lib/filters/time'
 import { formatTimeRangeSummary } from '$lib/filters/time-summary'
-import { describe, expect, test } from 'bun:test'
+import { describe, expect, test } from 'vitest'
 
 const CTF_START = 1_600_000_000_000
 

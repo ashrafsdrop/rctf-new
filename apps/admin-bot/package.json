@@ -9,17 +9,18 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@hono/node-server": "1.14.4",
     "@puppeteer/browsers": "3.2.1",
     "@rctf/util": "*",
+    "esbuild": "0.27.2",
     "hono": "4.13.13",
+    "jsdom": "^31.0.1",
     "pino": "10.3.1",
-    "puppeteer-core": "25.8.0",
-    "@hono/node-server": "1.14.4",
-    "esbuild": "0.27.2"
+    "puppeteer-core": "25.8.0"
   },
   "devDependencies": {
     "@rctf/build": "*",
-    "typescript": "7.0.2",
-    "@types/node": "24.10.9"
+    "@types/node": "24.10.9",
+    "typescript": "7.0.2"
   }
 }

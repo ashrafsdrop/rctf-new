@@ -7,7 +7,7 @@ import {
   timeRangeFingerprint,
   type TimeRangeFilter,
 } from '$lib/filters/time'
-import { describe, expect, test } from 'bun:test'
+import { describe, expect, test } from 'vitest'
 
 const MINUTE = 60_000
 const HOUR = 3_600_000

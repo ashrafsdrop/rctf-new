@@ -3,7 +3,7 @@ import {
   type SubmitLadderInput,
   type SubmitState,
 } from '$routes/challenges/details/submit-ladder'
-import { describe, expect, test } from 'bun:test'
+import { describe, expect, test } from 'vitest'
 
 function input(overrides: Partial<SubmitLadderInput> = {}): SubmitLadderInput {
   return {

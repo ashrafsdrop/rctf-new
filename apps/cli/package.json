@@ -11,13 +11,14 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@node-rs/argon2": "2.0.2",
     "@rctf/api": "*",
     "@rctf/config": "*",
     "@rctf/db": "*",
     "@rctf/types": "*",
     "@rctf/util": "*",
     "citty": "0.2.2",
-    "@node-rs/argon2": "2.0.2"
+    "jsdom": "^31.0.1"
   },
   "devDependencies": {
     "@rctf/build": "*",

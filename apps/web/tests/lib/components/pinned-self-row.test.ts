@@ -2,7 +2,7 @@ import {
   resolvePinnedEdge,
   type PinnedEdgeInput,
 } from '$lib/components/pinned-self-row'
-import { describe, expect, test } from 'bun:test'
+import { describe, expect, test } from 'vitest'
 
 function input(overrides: Partial<PinnedEdgeInput> = {}): PinnedEdgeInput {
   return {

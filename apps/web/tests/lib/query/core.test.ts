@@ -1,7 +1,7 @@
 import { queryKeys } from '$lib/query/keys'
-import { beforeAll, describe, expect, mock, test } from 'bun:test'
+import { beforeAll, describe, expect, test, vi } from 'vitest'
 
-mock.module('$app/environment', () => ({ browser: false }))
+vi.mock('$app/environment', () => ({ browser: false }))
 
 let core!: typeof import('$lib/query/core')
 

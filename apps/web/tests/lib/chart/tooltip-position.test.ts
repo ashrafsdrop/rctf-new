@@ -1,5 +1,5 @@
 import { clampBoxPosition } from '$lib/chart/tooltip-position'
-import { describe, expect, test } from 'bun:test'
+import { describe, expect, test } from 'vitest'
 
 const chart = { width: 400, height: 200 }
 const box = { width: 184, height: 60 }

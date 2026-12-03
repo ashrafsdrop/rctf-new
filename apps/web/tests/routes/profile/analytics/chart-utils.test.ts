@@ -1,5 +1,5 @@
 import { compactNumber } from '$routes/profile/analytics/chart-utils'
-import { describe, expect, test } from 'bun:test'
+import { describe, expect, test } from 'vitest'
 
 describe('compactNumber', () => {
   test.each([

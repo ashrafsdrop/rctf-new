@@ -1,12 +1,12 @@
 import { GoodMemberData, GoodUserDataV2 } from '@rctf/types'
 import { hashKey } from '@tanstack/svelte-query'
 import { queryKeys } from '$lib/query/keys'
-import { beforeAll, describe, expect, mock, test } from 'bun:test'
+import { beforeAll, describe, expect, test, vi } from 'vitest'
 
-mock.module('$app/environment', () => ({ browser: false }))
+vi.mock('$app/environment', () => ({ browser: false }))
 
 let apiResponse: unknown = null
-mock.module('$lib/api', () => ({
+vi.mock('$lib/api', () => ({
   apiRequest: async () => apiResponse,
   isAuthenticated: () => true,
 }))

@@ -13,7 +13,7 @@ import {
   valueAtPath,
 } from '$routes/admin/challenges/schema-form/utils'
 import { validateValue } from '$routes/admin/challenges/schema-form/validate'
-import { describe, expect, it } from 'bun:test'
+import { describe, expect, it } from 'vitest'
 
 describe('setValueAtPath', () => {
   it('replaces the whole value when the path is empty', () => {

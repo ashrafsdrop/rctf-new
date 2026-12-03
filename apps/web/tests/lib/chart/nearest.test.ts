@@ -1,5 +1,5 @@
 import { nearestPoint } from '$lib/chart/nearest'
-import { describe, expect, test } from 'bun:test'
+import { describe, expect, test } from 'vitest'
 
 const seriesA = {
   id: 'a',

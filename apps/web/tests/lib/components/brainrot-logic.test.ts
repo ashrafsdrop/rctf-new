@@ -9,7 +9,7 @@ import {
   TARGET,
   VIDEO_CONFIGS,
 } from '$lib/components/brainrot-logic'
-import { describe, expect, test } from 'bun:test'
+import { describe, expect, test } from 'vitest'
 
 describe('advanceBuffer', () => {
   test('appends a single uppercased letter', () => {

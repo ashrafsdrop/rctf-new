@@ -16,7 +16,7 @@ import {
   type TeamFilterOption,
   type ValueFilterFamily,
 } from '$lib/filters/ui'
-import { describe, expect, test } from 'bun:test'
+import { describe, expect, test } from 'vitest'
 
 type StringOption = { id: string; label: string }
 

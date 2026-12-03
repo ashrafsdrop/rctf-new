@@ -4,7 +4,7 @@ import {
   type GraphSampleInput,
   type ProfileGraphInput,
 } from '$routes/profile/analytics/graph-data'
-import { describe, expect, test } from 'bun:test'
+import { describe, expect, test } from 'vitest'
 
 const START = 1000
 const END = 1_000_000_000

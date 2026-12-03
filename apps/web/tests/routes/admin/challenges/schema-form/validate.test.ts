@@ -1,6 +1,6 @@
 import type { JsonSchema } from '$routes/admin/challenges/schema-form/types'
 import { validateValue } from '$routes/admin/challenges/schema-form/validate'
-import { describe, expect, it } from 'bun:test'
+import { describe, expect, it } from 'vitest'
 
 const ok = (schema: JsonSchema, value: unknown) =>
   expect(validateValue(schema, value).valid).toBe(true)

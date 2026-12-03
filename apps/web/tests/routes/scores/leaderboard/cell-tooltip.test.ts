@@ -1,5 +1,5 @@
 import { resolveCellTooltip } from '$routes/scores/leaderboard/cell-tooltip'
-import { describe, expect, test } from 'bun:test'
+import { describe, expect, test } from 'vitest'
 
 const START_TIME = 1_710_000_000_000
 

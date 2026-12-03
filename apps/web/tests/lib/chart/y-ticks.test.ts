@@ -1,5 +1,5 @@
 import { niceLinearTicks } from '$lib/chart/y-ticks'
-import { describe, expect, test } from 'bun:test'
+import { describe, expect, test } from 'vitest'
 
 describe('niceLinearTicks', () => {
   test('rounds the max up to a nice value and steps from zero', () => {

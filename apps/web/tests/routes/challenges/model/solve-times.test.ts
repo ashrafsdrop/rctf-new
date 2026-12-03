@@ -3,7 +3,7 @@ import {
   solveTimeLabels,
   type RankVariant,
 } from '$routes/challenges/model/solve-times'
-import { describe, expect, test } from 'bun:test'
+import { describe, expect, test } from 'vitest'
 
 const SEC = 1000
 const MIN = 60 * SEC

@@ -2,7 +2,7 @@ import {
   formatRelativeHours,
   formatRelativeHoursMinutes,
 } from '$lib/utils/time'
-import { describe, expect, test } from 'bun:test'
+import { describe, expect, test } from 'vitest'
 
 const HOUR = 3_600_000
 const MINUTE = 60_000

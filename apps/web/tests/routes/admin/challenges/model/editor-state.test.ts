@@ -24,7 +24,7 @@ import {
   updateInstancer,
   updateScoring,
 } from '$routes/admin/challenges/model/editor-state'
-import { describe, expect, test } from 'bun:test'
+import { describe, expect, test } from 'vitest'
 
 function makeChallenge(
   overrides: Partial<AdminChallenge> & Pick<AdminChallenge, 'id'>

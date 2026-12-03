@@ -1,5 +1,5 @@
 import { ctfRelativeTicks } from '$lib/chart/ticks'
-import { describe, expect, test } from 'bun:test'
+import { describe, expect, test } from 'vitest'
 
 const HOUR = 3_600_000
 

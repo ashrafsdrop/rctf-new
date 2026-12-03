@@ -1,7 +1,7 @@
 import { AdminBotJobStatus } from '@rctf/types'
-import { beforeAll, describe, expect, mock, test } from 'bun:test'
+import { beforeAll, describe, expect, test, vi } from 'vitest'
 
-mock.module('$app/environment', () => ({ browser: false }))
+vi.mock('$app/environment', () => ({ browser: false }))
 
 let challenges!: typeof import('$lib/query/challenges')
 

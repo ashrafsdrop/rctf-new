@@ -1,5 +1,5 @@
 import { getRedirectPath } from '$lib/utils/redirect'
-import { describe, expect, test } from 'bun:test'
+import { describe, expect, test } from 'vitest'
 
 const ORIGIN = 'https://ctf.example.com'
 

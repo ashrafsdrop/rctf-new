@@ -10,7 +10,7 @@ import {
   withScoresSortMode,
   withScoresViewMode,
 } from '$routes/scores/leaderboard/url-params'
-import { describe, expect, test } from 'bun:test'
+import { describe, expect, test } from 'vitest'
 
 const BASE = 'https://ctf.example/scores'
 

@@ -3,7 +3,7 @@ import {
   diffMemberChange,
   isValidEmail,
 } from '$routes/profile/settings/members-logic'
-import { describe, expect, test } from 'bun:test'
+import { describe, expect, test } from 'vitest'
 
 const members: Member[] = [
   { id: 'member-1', userid: 'user-1', email: 'a@osec.io' },

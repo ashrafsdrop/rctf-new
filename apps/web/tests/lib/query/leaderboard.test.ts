@@ -2,12 +2,12 @@ import { BadBody, BadRateLimit, GoodLeaderboardGraph } from '@rctf/types'
 import { hashKey } from '@tanstack/svelte-query'
 import { ApiError } from '$lib/query/core'
 import { queryKeys } from '$lib/query/keys'
-import { beforeAll, describe, expect, mock, test } from 'bun:test'
+import { beforeAll, describe, expect, test, vi } from 'vitest'
 
-mock.module('$app/environment', () => ({ browser: false }))
+vi.mock('$app/environment', () => ({ browser: false }))
 
 let graphResponse: unknown = null
-mock.module('$lib/api', () => ({
+vi.mock('$lib/api', () => ({
   apiRequest: async () => graphResponse,
 }))
 

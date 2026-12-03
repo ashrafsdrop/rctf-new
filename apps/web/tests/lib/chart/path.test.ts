@@ -1,5 +1,5 @@
 import { monotoneCubicPath, type Point } from '$lib/chart/path'
-import { describe, expect, test } from 'bun:test'
+import { describe, expect, test } from 'vitest'
 
 describe('monotoneCubicPath', () => {
   test('returns an empty string for no points', () => {

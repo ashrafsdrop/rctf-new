@@ -12,7 +12,7 @@ import {
   defaultForm,
   type EditorForm,
 } from '$routes/admin/challenges/model/editor-state'
-import { describe, expect, test } from 'bun:test'
+import { describe, expect, test } from 'vitest'
 
 function decayForm(overrides: Partial<EditorForm> = {}): EditorForm {
   return {

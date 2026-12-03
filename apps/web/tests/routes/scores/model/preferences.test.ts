@@ -4,7 +4,7 @@ import {
   saveScoresPreferences,
   type ScoresPreferences,
 } from '$routes/scores/model/preferences'
-import { afterEach, beforeEach, describe, expect, test } from 'bun:test'
+import { afterEach, beforeEach, describe, expect, test } from 'vitest'
 
 const STORAGE_KEY = 'rctf:scores:preferences'
 

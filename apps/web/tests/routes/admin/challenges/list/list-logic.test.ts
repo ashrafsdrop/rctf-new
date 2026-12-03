@@ -6,7 +6,7 @@ import {
   groupChallenges,
   pointsLabel,
 } from '$routes/admin/challenges/list/list-logic'
-import { describe, expect, test } from 'bun:test'
+import { describe, expect, test } from 'vitest'
 
 function makeChallenge(
   overrides: Partial<AdminChallenge> & Pick<AdminChallenge, 'id'>

@@ -2,7 +2,7 @@ import {
   MAX_AVATAR_SIZE,
   validateAvatarFile,
 } from '$lib/components/avatar-upload-logic'
-import { describe, expect, it } from 'bun:test'
+import { describe, expect, it } from 'vitest'
 
 function makeFile(size: number, type: string): File {
   return new File([new Uint8Array(size)], 'avatar', { type })

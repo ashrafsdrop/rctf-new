@@ -5,7 +5,7 @@ import {
   type ManageForm,
   type ManageOriginal,
 } from '$routes/admin/profile/manage-panel-logic'
-import { describe, expect, it } from 'bun:test'
+import { describe, expect, it } from 'vitest'
 
 const baseForm: ManageForm = {
   name: 'otter-sec',

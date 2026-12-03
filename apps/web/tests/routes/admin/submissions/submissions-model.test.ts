@@ -18,7 +18,7 @@ import {
   type SubmissionFilters,
   type SubmissionSort,
 } from '$routes/admin/submissions/submissions-model'
-import { describe, expect, test } from 'bun:test'
+import { describe, expect, test } from 'vitest'
 
 function submissionWith(overrides: Partial<Submission>): Submission {
   return {

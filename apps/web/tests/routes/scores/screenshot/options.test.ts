@@ -9,7 +9,7 @@ import {
   getVisibleGraphIds,
   type ScreenshotOptions,
 } from '$routes/scores/screenshot/options'
-import { describe, expect, test } from 'bun:test'
+import { describe, expect, test } from 'vitest'
 
 function makeOptions(
   overrides: Partial<ScreenshotOptions> = {}

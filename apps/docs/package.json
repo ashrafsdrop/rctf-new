@@ -26,6 +26,7 @@
     "hast-util-select": "6.0.4",
     "hast-util-to-html": "9.0.5",
     "hastscript": "9.0.1",
+    "jsdom": "^31.0.1",
     "satori": "0.29.0",
     "satteri": "0.9.5",
     "satteri-expressive-code": "0.1.18",

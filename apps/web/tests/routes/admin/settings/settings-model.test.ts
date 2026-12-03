@@ -14,7 +14,7 @@ import {
   type SettingsFormState,
   type SponsorsState,
 } from '$routes/admin/settings/settings-model'
-import { describe, expect, it } from 'bun:test'
+import { describe, expect, it } from 'vitest'
 
 function cleanState(): SettingsFormState {
   return {

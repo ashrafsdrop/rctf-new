@@ -4,7 +4,7 @@ import {
   type CloseResolution,
   type CloseSource,
 } from '$routes/challenges/model/drawer-history'
-import { describe, expect, test } from 'bun:test'
+import { describe, expect, test } from 'vitest'
 
 describe('resolveClose', () => {
   test.each<[CloseSource, boolean, CloseResolution]>([

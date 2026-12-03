@@ -1,6 +1,6 @@
 import { Permissions } from '@rctf/types'
 import { decideAdminGate } from '$routes/admin/admin-gate'
-import { describe, expect, test } from 'bun:test'
+import { describe, expect, test } from 'vitest'
 
 describe('decideAdminGate', () => {
   test('logged out when user is null', () => {

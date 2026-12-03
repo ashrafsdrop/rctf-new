@@ -1,9 +1,9 @@
-import { beforeAll, beforeEach, describe, expect, mock, test } from 'bun:test'
+import { beforeAll, beforeEach, describe, expect, test, vi } from 'vitest'
 
-const success = mock(() => {})
-const error = mock(() => {})
+const success = vi.fn(() => {})
+const error = vi.fn(() => {})
 
-mock.module('$lib/toast', () => ({ toast: { success, error } }))
+vi.mock('$lib/toast', () => ({ toast: { success, error } }))
 
 let copyText!: typeof import('$lib/utils/clipboard').copyText
 
@@ -18,7 +18,7 @@ beforeEach(() => {
 
 describe('copyText', () => {
   test('writes to the clipboard and toasts the success message', async () => {
-    const writeText = mock(() => Promise.resolve())
+    const writeText = vi.fn(() => Promise.resolve())
     Object.defineProperty(globalThis, 'navigator', {
       value: { clipboard: { writeText } },
       configurable: true,
@@ -32,7 +32,7 @@ describe('copyText', () => {
   })
 
   test('toasts an error when the clipboard write rejects', async () => {
-    const writeText = mock(() => Promise.reject(new Error('denied')))
+    const writeText = vi.fn(() => Promise.reject(new Error('denied')))
     Object.defineProperty(globalThis, 'navigator', {
       value: { clipboard: { writeText } },
       configurable: true,

@@ -5,7 +5,7 @@ import {
   NO_COUNTRY_VALUE,
   toComboboxValue,
 } from '$lib/components/flag-picker-items'
-import { describe, expect, test } from 'bun:test'
+import { describe, expect, test } from 'vitest'
 
 describe('buildRegionItems', () => {
   test('prepends the clear row before every region in order', () => {

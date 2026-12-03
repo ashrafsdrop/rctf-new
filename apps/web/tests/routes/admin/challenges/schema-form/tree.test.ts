@@ -10,7 +10,7 @@ import {
   type TreeNode,
 } from '$routes/admin/challenges/schema-form/tree'
 import type { JsonSchema } from '$routes/admin/challenges/schema-form/types'
-import { describe, expect, it } from 'bun:test'
+import { describe, expect, it } from 'vitest'
 
 function objectOfStrings(propertyCount: number): JsonSchema {
   const properties: Record<string, JsonSchema> = {}

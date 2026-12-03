@@ -1,5 +1,5 @@
 import { createDownloadScheduler, type DownloadFile } from '$lib/utils/download'
-import { describe, expect, test } from 'bun:test'
+import { describe, expect, test } from 'vitest'
 
 const SPACING = 300
 

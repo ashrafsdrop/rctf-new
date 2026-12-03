@@ -2,7 +2,7 @@ import {
   computeRankDeltas,
   type RankDeltaEntry,
 } from '$routes/challenges/details/rank-delta'
-import { describe, expect, test } from 'bun:test'
+import { describe, expect, test } from 'vitest'
 
 describe('computeRankDeltas — climbed / dropped / flat', () => {
   const entries: RankDeltaEntry[] = [

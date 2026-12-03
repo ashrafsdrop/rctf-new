@@ -13,7 +13,9 @@
     "@aws-sdk/client-ses": "3.1111.0",
     "@fastify/proxy-addr": "5.1.0",
     "@google-cloud/storage": "8.0.0",
+    "@hono/node-server": "1.14.4",
     "@kubernetes/client-node": "2.0.0",
+    "@node-rs/argon2": "2.0.2",
     "@rctf/config": "*",
     "@rctf/db": "*",
     "@rctf/scoring": "*",
@@ -24,21 +26,20 @@
     "hono": "4.13.13",
     "hono-pino": "0.10.3",
     "ioredis": "6.0.0",
+    "jsdom": "^31.0.1",
     "mustache": "4.2.0",
     "nodemailer": "9.0.5",
     "openai": "7.4.0",
     "pino": "10.3.1",
     "postgres": "3.4.9",
     "sharp": "0.35.3",
-    "zod": "4.4.3",
-    "@hono/node-server": "1.14.4",
-    "@node-rs/argon2": "2.0.2"
+    "zod": "4.4.3"
   },
   "devDependencies": {
     "@rctf/build": "*",
     "@types/mustache": "4.2.6",
-    "@types/nodemailer": "8.0.1",
-    "@types/node": "24.10.9"
+    "@types/node": "24.10.9",
+    "@types/nodemailer": "8.0.1"
   },
   "peerDependencies": {
     "typescript": "7.0.2"

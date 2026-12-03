@@ -18,10 +18,10 @@
     "@rctf/types": "*",
     "drizzle-kit": "0.31.10",
     "drizzle-orm": "0.45.2",
+    "jsdom": "^31.0.1",
     "postgres": "3.4.9",
     "zod": "4.4.3"
   },
-  "devDependencies": {},
   "peerDependencies": {
     "typescript": "7.0.2"
   }

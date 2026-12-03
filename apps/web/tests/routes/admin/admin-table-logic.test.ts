@@ -6,7 +6,7 @@ import {
   visibleRowCount,
   type SortState,
 } from '$routes/admin/admin-table-logic'
-import { describe, expect, test } from 'bun:test'
+import { describe, expect, test } from 'vitest'
 
 const DEFAULTS = {
   team: 'asc',

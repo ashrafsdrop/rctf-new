@@ -5,7 +5,7 @@ import {
   savePreferences,
   type ChallengesPreferences,
 } from '$routes/challenges/list/preferences'
-import { afterEach, beforeEach, describe, expect, test } from 'bun:test'
+import { afterEach, beforeEach, describe, expect, test } from 'vitest'
 
 const STORAGE_KEY = 'rctf:challenges:preferences'
 

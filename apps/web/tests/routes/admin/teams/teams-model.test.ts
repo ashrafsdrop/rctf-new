@@ -16,7 +16,7 @@ import {
   type TeamRow,
   type TeamStatusValue,
 } from '$routes/admin/teams/teams-model'
-import { describe, expect, test } from 'bun:test'
+import { describe, expect, test } from 'vitest'
 
 function team(overrides: Partial<AdminTeam> = {}): AdminTeam {
   return {

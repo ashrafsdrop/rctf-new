@@ -12,7 +12,7 @@ import {
   updateExpose,
   type InstancerSchemaData,
 } from '$routes/admin/challenges/details/instancer-config'
-import { describe, expect, it } from 'bun:test'
+import { describe, expect, it } from 'vitest'
 
 function schemaData(): InstancerSchemaData {
   return {

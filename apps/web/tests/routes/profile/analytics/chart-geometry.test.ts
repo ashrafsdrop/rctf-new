@@ -3,7 +3,7 @@ import {
   earnedSegmentEnd,
   separatorIsNeutral,
 } from '$routes/profile/analytics/chart-geometry'
-import { describe, expect, it } from 'bun:test'
+import { describe, expect, it } from 'vitest'
 
 function segment(part: Partial<CategoryBarSegment>): CategoryBarSegment {
   return { key: 'k', label: 'l', value: 0, start: 0, end: 0, ...part }

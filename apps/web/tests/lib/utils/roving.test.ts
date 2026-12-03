@@ -1,5 +1,5 @@
 import { moveRovingIndex } from '$lib/utils/roving'
-import { describe, expect, test } from 'bun:test'
+import { describe, expect, test } from 'vitest'
 
 describe('moveRovingIndex', () => {
   test('ArrowRight advances and wraps past the end', () => {
