@@ -9,6 +9,12 @@
     "typecheck": "tsc --noEmit"
   },
   "peerDependencies": {
-    "typescript": "catalog:"
+    "typescript": "7.0.2"
+  },
+  "dependencies": {
+    "esbuild": "0.27.2"
+  },
+  "devDependencies": {
+    "@types/node": "24.10.9"
   }
 }

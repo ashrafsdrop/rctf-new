@@ -1,6 +1,7 @@
 import type { DatabaseClient } from '@rctf/db'
 import { externalAuthClients } from '@rctf/db'
 import { takeUnique } from '@rctf/db/util'
+import { hash, verify } from '@node-rs/argon2'
 import { asc, eq } from 'drizzle-orm'
 import type { TypedRedis } from '../cache/scripts'
 
@@ -31,7 +32,7 @@ export const createExternalAuthClient = async (
 ): Promise<{ client: ExternalAuthClientAdmin; secret: string }> => {
   const id = crypto.randomUUID()
   const secret = randomB64Url(32)
-  const secretHash = await Bun.password.hash(secret)
+  const secretHash = await hash(secret)
   const [row] = await db
     .insert(externalAuthClients)
     .values({
@@ -85,7 +86,7 @@ export const verifyExternalAuthClientSecret = async (
   if (!row) {
     return false
   }
-  return await Bun.password.verify(secret, row.secretHash)
+  return await verify(row.secretHash, secret)
 }
 
 export const listExternalAuthClients = async (

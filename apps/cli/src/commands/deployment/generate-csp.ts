@@ -1,6 +1,7 @@
 import '@rctf/api/src/providers/instances/all'
 import { registeredProviders, type Csp } from '@rctf/api/src/providers/base'
 import { config } from '@rctf/config'
+import { readFile } from 'fs/promises'
 import { join } from 'path'
 import { defineCommand } from 'citty'
 import { extractCspFromMeta, mergeCsp, serializeCsp } from '../../lib/csp'
@@ -55,7 +56,7 @@ export default defineCommand({
     },
   },
   run: async ({ args }) => {
-    const html = await Bun.file(join(args['web-build'], 'index.html')).text()
+    const html = await readFile(join(args['web-build'], 'index.html'), 'utf8')
     const svelteCsp = extractCspFromMeta(html)
     process.stdout.write(getSecurityHeaders(svelteCsp))
   },

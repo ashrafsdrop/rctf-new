@@ -2,6 +2,7 @@ import { config } from '@rctf/config'
 import type { DatabaseClient } from '@rctf/db'
 import { challenges, scoreEvents, users } from '@rctf/db'
 import { and, asc, eq, gte, inArray, sql } from 'drizzle-orm'
+import { createHash } from 'node:crypto'
 import { inJsonbArray } from '../lib/db-bulk'
 import { challengeIsPublicSql } from '../services/challenge-queries'
 import { getCompetitionTiming } from '../services/settings'
@@ -488,7 +489,10 @@ const dynamicGraphCacheKey = (
   feedVersion: string,
   userIds: string[]
 ): string => {
-  const digest = Bun.hash([...userIds].sort().join(',')).toString(36)
+  const digest = createHash('sha256')
+    .update([...userIds].sort().join(','))
+    .digest('hex')
+    .slice(0, 13)
   return `${keyDynamicGraph}:${feedVersion}:${digest}`
 }
 

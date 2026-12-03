@@ -3,9 +3,9 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "cd ../../; bun --watch --no-orphans apps/api/src/index.ts",
-    "start": "bun src/index.ts",
-    "build": "bun run ./build.ts",
+    "dev": "tsx watch src/index.ts",
+    "start": "tsx src/index.ts",
+    "build": "tsx ./build.ts",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
@@ -14,31 +14,33 @@
     "@fastify/proxy-addr": "5.1.0",
     "@google-cloud/storage": "8.0.0",
     "@kubernetes/client-node": "2.0.0",
-    "@rctf/config": "workspace:*",
-    "@rctf/db": "workspace:*",
-    "@rctf/scoring": "workspace:*",
-    "@rctf/types": "workspace:*",
-    "@rctf/util": "workspace:*",
+    "@rctf/config": "*",
+    "@rctf/db": "*",
+    "@rctf/scoring": "*",
+    "@rctf/types": "*",
+    "@rctf/util": "*",
     "data-uri-to-buffer": "8.0.0",
-    "drizzle-orm": "catalog:",
-    "hono": "catalog:",
+    "drizzle-orm": "0.45.2",
+    "hono": "4.13.13",
     "hono-pino": "0.10.3",
     "ioredis": "6.0.0",
-    "mustache": "catalog:",
+    "mustache": "4.2.0",
     "nodemailer": "9.0.5",
     "openai": "7.4.0",
-    "pino": "catalog:",
-    "postgres": "catalog:",
+    "pino": "10.3.1",
+    "postgres": "3.4.9",
     "sharp": "0.35.3",
-    "zod": "catalog:"
+    "zod": "4.4.3",
+    "@hono/node-server": "1.14.4",
+    "@node-rs/argon2": "2.0.2"
   },
   "devDependencies": {
-    "@rctf/build": "workspace:*",
-    "@types/bun": "catalog:",
+    "@rctf/build": "*",
     "@types/mustache": "4.2.6",
-    "@types/nodemailer": "8.0.1"
+    "@types/nodemailer": "8.0.1",
+    "@types/node": "24.10.9"
   },
   "peerDependencies": {
-    "typescript": "catalog:"
+    "typescript": "7.0.2"
   }
 }

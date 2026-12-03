@@ -4,20 +4,22 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "bun --watch src/index.ts",
-    "build": "bun run ./build.ts",
+    "dev": "tsx watch src/index.ts",
+    "build": "tsx ./build.ts",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@puppeteer/browsers": "3.2.1",
-    "@rctf/util": "workspace:*",
-    "hono": "catalog:",
-    "pino": "catalog:",
-    "puppeteer-core": "25.8.0"
+    "@rctf/util": "*",
+    "hono": "4.13.13",
+    "pino": "10.3.1",
+    "puppeteer-core": "25.8.0",
+    "@hono/node-server": "1.14.4",
+    "esbuild": "0.27.2"
   },
   "devDependencies": {
-    "@rctf/build": "workspace:*",
-    "@types/bun": "catalog:",
-    "typescript": "catalog:"
+    "@rctf/build": "*",
+    "typescript": "7.0.2",
+    "@types/node": "24.10.9"
   }
 }

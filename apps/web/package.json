@@ -4,14 +4,14 @@
   "version": "0.0.1",
   "type": "module",
   "scripts": {
-    "dev": "bunx --bun --no-orphans vite dev",
-    "build": "bunx --bun vite build",
-    "preview": "bunx --bun vite preview",
-    "prepare": "bunx --bun svelte-kit sync || echo ''",
-    "check": "bunx --bun svelte-kit sync && bunx --bun svelte-check --tsgo --tsconfig ./tsconfig.json",
-    "check:watch": "bunx --bun svelte-kit sync && bunx --bun svelte-check --tsgo --tsconfig ./tsconfig.json --watch",
-    "typecheck": "bun run check",
-    "test": "bun test tests"
+    "dev": "vite dev",
+    "build": "vite build",
+    "preview": "vite preview",
+    "prepare": "svelte-kit sync || echo ''",
+    "check": "svelte-kit sync && svelte-check --tsgo --tsconfig ./tsconfig.json",
+    "check:watch": "svelte-kit sync && svelte-check --tsgo --tsconfig ./tsconfig.json --watch",
+    "typecheck": "npm run check",
+    "test": "vitest run"
   },
   "dependencies": {
     "@codemirror/commands": "6.11.0",
@@ -22,8 +22,8 @@
     "@codemirror/state": "6.7.1",
     "@codemirror/view": "6.43.9",
     "@lezer/highlight": "1.2.3",
-    "@rctf/types": "workspace:*",
-    "@rctf/util": "workspace:*",
+    "@rctf/types": "*",
+    "@rctf/util": "*",
     "@replit/codemirror-indentation-markers": "6.5.3",
     "@tanstack/svelte-query": "6.1.38",
     "@tanstack/virtual-core": "3.17.7",
@@ -42,14 +42,13 @@
     "dompurify": "3.4.17",
     "marked": "18.0.9",
     "modern-screenshot": "4.7.0",
-    "yaml": "catalog:",
-    "zod": "catalog:"
+    "yaml": "2.9.0",
+    "zod": "4.4.3"
   },
   "devDependencies": {
     "@sveltejs/adapter-static": "3.0.10",
     "@sveltejs/kit": "2.70.2",
     "@sveltejs/vite-plugin-svelte": "7.3.0",
-    "@types/bun": "catalog:",
     "@typescript/native": "npm:typescript@7.0.2",
     "svelte": "5.56.9",
     "svelte-check": "4.7.6",

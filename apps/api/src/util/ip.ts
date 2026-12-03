@@ -1,7 +1,7 @@
 import proxyAddr from '@fastify/proxy-addr'
+import { getConnInfo } from '@hono/node-server/conninfo'
 import { config } from '@rctf/config'
 import type { Context } from 'hono'
-import { getConnInfo } from 'hono/bun'
 
 // NOTE(es3n1n): We could've used something more elegant,
 //   but unfortunately we need backwards compatibility with rctf v1.
@@ -24,7 +24,8 @@ function compile(
 const trust = compile(config.proxy.trust)
 
 function getForwardedFor(ctx: Context, remoteIp: string | undefined): string[] {
-  const header = ctx.req.header('x-forwarded-for')
+  const header =
+    ctx.req.header('x-forwarded-for') ?? ctx.req.header('x-real-ip')
   let result: string[] = remoteIp ? [remoteIp] : []
   if (!header) {
     return result
@@ -61,19 +62,20 @@ function getForwardedFor(ctx: Context, remoteIp: string | undefined): string[] {
 }
 
 export function getIp(ctx: Context): string {
-  const rawIp = getConnInfo(ctx).remote.address
-  if (!rawIp) {
-    throw new Error('Could not determine remote IP address')
+  // socket info is unavailable behind serverless adapters (e.g. Vercel
+  // functions); there the proxy headers are always authoritative
+  let remoteIp: string | undefined
+  try {
+    remoteIp = getConnInfo(ctx)?.remote?.address ?? undefined
+  } catch {
+    remoteIp = undefined
   }
-
-  let remoteIp = rawIp
-  // FIXME(es3n1n): is there a better way?
   if (remoteIp?.startsWith('::ffff:')) {
     remoteIp = remoteIp.slice(7)
   }
 
   if (config.proxy.cloudflare) {
-    return ctx.req.header('cf-connecting-ip') ?? remoteIp
+    return ctx.req.header('cf-connecting-ip') ?? remoteIp ?? ''
   }
 
   const forwardedFor = getForwardedFor(ctx, remoteIp)
@@ -85,5 +87,12 @@ export function getIp(ctx: Context): string {
     forwardedFor.length = i + 1
   }
 
-  return forwardedFor.length ? forwardedFor[forwardedFor.length - 1]! : remoteIp
+  if (!forwardedFor.length) {
+    if (!remoteIp) {
+      throw new Error('Could not determine remote IP address')
+    }
+    return remoteIp
+  }
+
+  return forwardedFor[forwardedFor.length - 1]!
 }

@@ -1,5 +1,6 @@
 import { withTimeout } from '@rctf/util'
 import pino from 'pino'
+import { Worker } from 'node:worker_threads'
 import type { TypedRedis } from '../cache/scripts'
 import type { RecomputeSource } from '../services/solve-points'
 
@@ -27,7 +28,7 @@ const supervise = (
   fileName: string,
   name: string
 ): Supervised => {
-  const workerUrl = new URL(fileName, import.meta.url).href
+  const workerUrl = new URL(fileName, import.meta.url)
   let current: Worker | undefined
   let stopped = false
   let attempts = 0
@@ -38,7 +39,7 @@ const supervise = (
       return
     }
 
-    const w = new Worker(workerUrl, { type: 'module', name })
+    const w = new Worker(workerUrl, { name })
     let closeHandled = false
 
     if (stableTimer) {
@@ -73,16 +74,16 @@ const supervise = (
       setTimeout(spawn, delay)
     }
 
-    w.addEventListener('error', event => {
-      log.error({ workerUrl, error: event.message }, `${name} worker error`)
+    w.on('error', err => {
+      log.error({ workerUrl, error: err.message }, `${name} worker error`)
       try {
         w.terminate()
       } catch {}
-      scheduleRestart('error', event.message)
+      scheduleRestart('error', err.message)
     })
 
-    w.addEventListener('close', () => {
-      scheduleRestart('close', null)
+    w.on('exit', () => {
+      scheduleRestart('exit', null)
     })
 
     current = w
@@ -117,12 +118,16 @@ const supervise = (
       // wait for the worker to confirm it released its locks, capped by the
       // grace period so a hung worker can't stall shutdown
       const acked = new Promise<void>(resolve => {
-        w.addEventListener('message', event => {
-          if (event.data?.type === 'shutdown-complete') {
+        w.once('message', message => {
+          if (
+            message &&
+            typeof message === 'object' &&
+            (message as { type?: string }).type === 'shutdown-complete'
+          ) {
             resolve()
           }
         })
-        w.addEventListener('close', () => resolve())
+        w.once('exit', () => resolve())
       })
       await withTimeout(acked, SHUTDOWN_GRACE_MS, () => undefined)
 

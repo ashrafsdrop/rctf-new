@@ -1,4 +1,4 @@
-import { mkdir } from 'fs/promises'
+import { mkdir, writeFile } from 'fs/promises'
 import { dirname, join } from 'path'
 
 export function apiUrlToFilePath(apiPath: string): string {
@@ -29,7 +29,7 @@ export async function writeApiResponse(
 ): Promise<void> {
   const filePath = join(outputDir, apiUrlToFilePath(apiPath))
   await mkdir(dirname(filePath), { recursive: true })
-  await Bun.write(filePath, JSON.stringify(data))
+  await writeFile(filePath, JSON.stringify(data))
 }
 
 export async function writeDump(
@@ -39,5 +39,5 @@ export async function writeDump(
 ): Promise<void> {
   const filePath = join(outputDir, 'api-data', relativePath)
   await mkdir(dirname(filePath), { recursive: true })
-  await Bun.write(filePath, JSON.stringify(data))
+  await writeFile(filePath, JSON.stringify(data))
 }

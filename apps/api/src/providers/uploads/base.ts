@@ -1,6 +1,10 @@
+import { createHash } from 'node:crypto'
 import type { Hono } from 'hono'
 import type { AppEnv } from '../../lib/app-env'
 import { BaseProvider } from '../base'
+
+const sha256Hex = (data: Buffer): string =>
+  createHash('sha256').update(data).digest('hex')
 
 export const encodeKey = (key: string): string => {
   const components = key.split('/')
@@ -33,7 +37,7 @@ export abstract class UploadProvider extends BaseProvider {
   }
 
   async uploadAttachment(data: Buffer, name: string): Promise<string> {
-    const hash = new Bun.SHA256().update(data).digest('hex')
+    const hash = sha256Hex(data)
     return this.uploadFile(data, this.getAttachmentKey(hash, name))
   }
 
@@ -58,7 +62,7 @@ export abstract class UploadProvider extends BaseProvider {
       }
     }
 
-    const contentHash = new Bun.SHA256().update(data).digest('hex')
+    const contentHash = sha256Hex(data)
     return this.uploadFile(
       data,
       this.getAvatarKey(teamId, contentHash, fileExtension)

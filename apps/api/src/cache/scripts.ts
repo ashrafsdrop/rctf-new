@@ -1,4 +1,5 @@
 import path from 'node:path'
+import { readFile } from 'node:fs/promises'
 import type Redis from 'ioredis'
 
 type GraphWriteCommand = (
@@ -22,10 +23,10 @@ export type TypedRedis = Redis & {
 }
 
 export const loadLuaCommands = async (redis: Redis): Promise<TypedRedis> => {
-  const baseDir = path.resolve(import.meta.dir, './scripts')
+  const baseDir = path.resolve(import.meta.dirname, './scripts')
 
   const loadLuaScript = async (name: string): Promise<string> => {
-    return await Bun.file(path.join(baseDir, name)).text()
+    return await readFile(path.join(baseDir, name), 'utf8')
   }
 
   redis.defineCommand('rctfMergeGraph', {

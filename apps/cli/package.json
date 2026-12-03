@@ -6,23 +6,24 @@
     "rctf": "./src/index.ts"
   },
   "scripts": {
-    "start": "bun src/index.ts",
-    "build": "bun run ./build.ts",
+    "start": "tsx src/index.ts",
+    "build": "tsx ./build.ts",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@rctf/api": "workspace:*",
-    "@rctf/config": "workspace:*",
-    "@rctf/db": "workspace:*",
-    "@rctf/types": "workspace:*",
-    "@rctf/util": "workspace:*",
-    "citty": "0.2.2"
+    "@rctf/api": "*",
+    "@rctf/config": "*",
+    "@rctf/db": "*",
+    "@rctf/types": "*",
+    "@rctf/util": "*",
+    "citty": "0.2.2",
+    "@node-rs/argon2": "2.0.2"
   },
   "devDependencies": {
-    "@rctf/build": "workspace:*",
-    "@types/bun": "catalog:"
+    "@rctf/build": "*",
+    "@types/node": "24.10.9"
   },
   "peerDependencies": {
-    "typescript": "catalog:"
+    "typescript": "7.0.2"
   }
 }

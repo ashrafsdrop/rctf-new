@@ -1,4 +1,5 @@
 import path from 'node:path'
+import { readFile } from 'node:fs/promises'
 import { config } from '@rctf/config'
 import type { DatabaseClient } from '@rctf/db'
 import mustache from 'mustache'
@@ -10,12 +11,14 @@ export type EmailKind = 'register' | 'recover' | 'update'
 
 // FIXME(es3n1n): this is sketchy
 // TODO(es3n1n): we might want to migrate to eta/handlebars, but that's unfortunately a breaking change
-const emailHTML = await Bun.file(
-  path.join(__dirname, '/../../templates/email.html')
-).text()
-const emailTXT = await Bun.file(
-  path.join(__dirname, '/../../templates/email.txt')
-).text()
+const emailHTML = await readFile(
+  path.join(import.meta.dirname, '/../../templates/email.html'),
+  'utf8'
+)
+const emailTXT = await readFile(
+  path.join(import.meta.dirname, '/../../templates/email.txt'),
+  'utf8'
+)
 
 export const formatEmailSender = (
   displayName: string,

@@ -13,7 +13,7 @@ export default defineCommand({
     },
   },
   run: async ({ args }) => {
-    if (Bun.env.NODE_ENV === 'production' && !args.force) {
+    if (process.env.NODE_ENV === 'production' && !args.force) {
       console.error('Refusing to seed: NODE_ENV=production.')
       console.error(
         'Seeding DELETES all users, challenges, solves, submissions, and settings.'

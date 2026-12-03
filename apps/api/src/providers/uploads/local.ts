@@ -1,6 +1,8 @@
 import fs from 'fs'
 import path from 'path'
+import { Readable } from 'stream'
 import type { Hono } from 'hono'
+import { getMimeType } from 'hono/utils/mime'
 import type { AppEnv } from '../../lib/app-env'
 import type { Csp } from '../base'
 import { encodeKey, UploadProvider, type FileInfo } from './base'
@@ -42,7 +44,7 @@ export default class LocalProvider extends UploadProvider {
     // reserved characters (& ; + ...) percent-encoded and breaks lookups for
     // keys produced by encodeKey, so serve files with the exact inverse
     app.get('/uploads/*', async (c, next) => {
-      let file: ReturnType<typeof Bun.file>
+      let filePath: string
       try {
         const key = new URL(c.req.raw.url).pathname
           .split('/')
@@ -50,18 +52,20 @@ export default class LocalProvider extends UploadProvider {
           .map(decodeURIComponent)
           .join('/')
 
-        file = Bun.file(this.resolveUploadPath(key))
-        if (!(await file.exists())) {
-          return next()
-        }
+        filePath = this.resolveUploadPath(key)
+        await fs.promises.access(filePath)
       } catch {
         return next()
       }
 
-      c.header('content-type', file.type || 'application/octet-stream')
+      const stat = await fs.promises.stat(filePath)
+      const mime =
+        getMimeType(filePath) ?? 'application/octet-stream'
+      c.header('content-type', mime)
+      c.header('content-length', stat.size.toString())
       c.header('cache-control', 'public, max-age=31557600, immutable')
       c.header('content-disposition', 'attachment')
-      return c.body(file.stream())
+      return c.body(Readable.toWeb(fs.createReadStream(filePath)) as ReadableStream)
     })
   }
 

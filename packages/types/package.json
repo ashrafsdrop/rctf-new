@@ -9,14 +9,12 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@rctf/util": "workspace:*",
+    "@rctf/util": "*",
     "email-validator": "2.0.4",
-    "zod": "catalog:"
+    "zod": "4.4.3"
   },
-  "devDependencies": {
-    "@types/bun": "catalog:"
-  },
+  "devDependencies": {},
   "peerDependencies": {
-    "typescript": "catalog:"
+    "typescript": "7.0.2"
   }
 }

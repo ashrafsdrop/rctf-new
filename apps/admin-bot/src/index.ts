@@ -1,6 +1,8 @@
+import { serve } from '@hono/node-server'
 import { Hono } from 'hono'
 import { bearerAuth } from 'hono/bearer-auth'
 import { validator } from 'hono/validator'
+import { pathToFileURL } from 'node:url'
 import { BrowserManager } from './browser/manager'
 import { ChallengeLoader } from './core/loader'
 import { createLogger } from './core/logger'
@@ -76,7 +78,7 @@ const main = async () => {
     `Listening on :${port} with rctf @ ${RCTF_BASE_URL} and ${RCTF_SECRET_KEY.length}-length secret key`
   )
 
-  const server = Bun.serve({ port, fetch: app.fetch })
+  const server = serve({ fetch: app.fetch, port })
   const poller = startPoller(challenges, browserManager, platform)
 
   let shuttingDown = false
@@ -88,7 +90,7 @@ const main = async () => {
 
     logger.info({ signal }, 'shutting down once the in-flight job finishes')
     await poller.shutdown()
-    await server.stop()
+    await new Promise<void>(resolve => server.close(() => resolve()))
     process.exit(0)
   }
   process.on('SIGTERM', () => void shutdown('SIGTERM'))
@@ -96,6 +98,6 @@ const main = async () => {
 }
 
 export default main
-if (import.meta.main) {
+if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   main()
 }

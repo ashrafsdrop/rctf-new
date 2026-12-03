@@ -1,3 +1,4 @@
+import * as esbuild from 'esbuild'
 import { Challenge } from '../types'
 import * as TypesModule from '../types'
 import { createLogger } from './logger'
@@ -27,10 +28,13 @@ export class ChallengeLoader {
 
   async loadChallenge(source: string): Promise<Challenge | string> {
     try {
-      const result = await Bun.build({
-        entrypoints: ['<challenge>'],
+      const result = await esbuild.build({
+        entryPoints: ['<challenge>'],
+        bundle: true,
         format: 'cjs',
-        target: 'bun',
+        platform: 'node',
+        target: 'node22',
+        write: false,
         external: MODULES_MAPPING.keys().toArray().flat(),
         plugins: [
           {
@@ -50,11 +54,13 @@ export class ChallengeLoader {
         ],
       })
 
-      if (!result.success || result.outputs.length === 0) {
-        return `build failed: ${result.logs.map(l => l.message).join(', ')}`
+      if (result.warnings.length > 0) {
+        for (const warning of result.warnings) {
+          logger.warn({ warning }, 'challenge build warning')
+        }
       }
 
-      const transpiled = await result.outputs[0]!.text()
+      const transpiled = result.outputFiles[0]!.text
 
       const moduleExports: any = {}
       const module = { exports: moduleExports }

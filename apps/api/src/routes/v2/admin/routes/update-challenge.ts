@@ -18,13 +18,11 @@ import {
 } from '../../../../services/solve-points'
 import { formatZodIssues } from '../../../../util/zod'
 import { forceLeaderboardUpdate } from '../../../../workers'
+import { createHash } from 'node:crypto'
 import adminGroup from '../group'
 
-const sha256Hex = (data: string): string => {
-  const hash = new Bun.CryptoHasher('sha256')
-  hash.update(data)
-  return hash.digest('hex')
-}
+const sha256Hex = (data: string): string =>
+  createHash('sha256').update(data).digest('hex')
 
 adminGroup.route(UpdateChallengeRouteV2, async ({ res, ctx, params, body }) => {
   const before = await getPrivateChallenge(ctx.var.db, params.id)

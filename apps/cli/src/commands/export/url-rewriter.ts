@@ -1,5 +1,22 @@
+import { readdirSync } from 'node:fs'
+import { readFile, writeFile } from 'node:fs/promises'
 import { join } from 'path'
-import { Glob } from 'bun'
+
+const listJsonFiles = (dir: string): string[] => {
+  const result: string[] = []
+  const stack = [dir]
+  while (stack.length) {
+    const current = stack.pop()!
+    for (const entry of readdirSync(current, { withFileTypes: true })) {
+      if (entry.isDirectory()) {
+        stack.push(join(current, entry.name))
+      } else if (entry.name.endsWith('.json')) {
+        result.push(join(current, entry.name))
+      }
+    }
+  }
+  return result
+}
 
 export async function rewriteUrls(
   outputDir: string,
@@ -9,18 +26,13 @@ export async function rewriteUrls(
     return
   }
 
-  const glob = new Glob('**/*.json')
   const apiDataDir = join(outputDir, 'api-data')
-  const entries: string[] = []
-
-  for await (const path of glob.scan({ cwd: apiDataDir })) {
-    entries.push(join(apiDataDir, path))
-  }
+  const entries = listJsonFiles(apiDataDir)
 
   console.log(`  Rewriting URLs in ${entries.length} JSON files...`)
 
   for (const filePath of entries) {
-    let content = await Bun.file(filePath).text()
+    let content = await readFile(filePath, 'utf8')
     let changed = false
 
     for (const [original, local] of urlMap) {
@@ -31,7 +43,7 @@ export async function rewriteUrls(
     }
 
     if (changed) {
-      await Bun.write(filePath, content)
+      await writeFile(filePath, content)
     }
   }
 }

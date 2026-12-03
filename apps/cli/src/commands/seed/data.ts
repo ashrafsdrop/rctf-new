@@ -1,4 +1,5 @@
 import { scoreProvider } from '@rctf/api/src/providers/instances/score'
+import { hashSync } from '@node-rs/argon2'
 import {
   DynamicFlagMode,
   mintDynamicFlag,
@@ -44,7 +45,7 @@ const TEAM_COUNT = 1000
 const FLAG_CHALLENGE_COUNT = 38
 
 const resolveTeamCount = (): number => {
-  const raw = Bun.env.SEED_TEAM_COUNT
+  const raw = process.env.SEED_TEAM_COUNT
   if (raw === undefined || raw.trim() === '') {
     return TEAM_COUNT
   }
@@ -209,7 +210,7 @@ function buildExternalAuthClient(admin: User): ExternalAuthClient {
     id: EXTERNAL_APP_ID,
     name: 'Seed External App',
     redirectUri: 'http://localhost:13337/v1/ext/rctf/callback',
-    secretHash: Bun.password.hashSync(EXTERNAL_APP_CLIENT_SECRET),
+    secretHash: hashSync(EXTERNAL_APP_CLIENT_SECRET),
     createdAt: admin.createdAt,
     createdBy: admin.id,
   }

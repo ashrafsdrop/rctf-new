@@ -1,7 +1,7 @@
 import { buildApp } from '@rctf/build'
 
 await buildApp({
-  root: import.meta.dir,
+  root: import.meta.dirname,
   entrypoints: ['src/index.ts'],
   runtimePackage: true,
   // prewarm.sh runs this from node_modules

@@ -7,6 +7,7 @@ import {
   DynamicScoringTransport,
 } from '@rctf/types'
 import { eq } from 'drizzle-orm'
+import { createHmac } from 'node:crypto'
 import type { Context, MiddlewareHandler } from 'hono'
 import type { ContentfulStatusCode } from 'hono/utils/http-status'
 import {
@@ -66,9 +67,11 @@ export const dynamicChallengeAuthMiddleware: MiddlewareHandler<AppEnv> = async (
 
   // subsequent json() call parses from cache
   const raw = await c.req.text()
-  const hasher = new Bun.CryptoHasher('sha256', scoring.source.secret)
-  hasher.update(`${timestamp}.${challenge.id}.${raw}`)
-  const expected = `sha256=${hasher.digest('hex')}`
+  const expected =
+    'sha256=' +
+    createHmac('sha256', scoring.source.secret)
+      .update(`${timestamp}.${challenge.id}.${raw}`)
+      .digest('hex')
   if (!timingSafeEqual(signatureHeader, expected)) {
     return reject(c)
   }

@@ -7,16 +7,11 @@ export const sanitizeCspToken = (value: string): string =>
   value.replace(unsafeCspCharacters, encodeURIComponent)
 
 export const extractCspFromMeta = (html: string): Csp => {
-  let content: string | undefined
-
   // FIXME(es3n1n): i really dont like parsing html here but i think this is the only way
-  new HTMLRewriter()
-    .on('meta[http-equiv="content-security-policy" i]', {
-      element(element) {
-        content ??= element.getAttribute('content') ?? ''
-      },
-    })
-    .transform(html)
+  const metaTag = html.match(
+    /<meta\s+http-equiv=["']content-security-policy["'][^>]*>/i
+  )?.[0]
+  const content = metaTag?.match(/content=["']([^"']+)["']/i)?.[1]
 
   if (content === undefined) {
     throw new Error(

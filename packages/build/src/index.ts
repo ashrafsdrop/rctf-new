@@ -1,11 +1,11 @@
 import { readFileSync } from 'node:fs'
-import { cp, rm } from 'node:fs/promises'
+import { cp, rm, writeFile } from 'node:fs/promises'
 import { createRequire } from 'node:module'
 import path from 'node:path'
-import type { BunPlugin } from 'bun'
+import * as esbuild from 'esbuild'
 
-// bun can't tree-shake zod's `export * as locales` :shrug:
-const stripZodLocales: BunPlugin = {
+// esbuild can't tree-shake zod's `export * as locales` :shrug:
+const stripZodLocales: esbuild.Plugin = {
   name: 'strip-zod-locales',
   setup: build => {
     build.onLoad(
@@ -47,25 +47,20 @@ const isNative = (name: string, from: string): boolean => {
 }
 
 // only deps with native binaries can't be bundled and must stay installed
-const writeRuntimePackage = async (
+const runtimeDependencies = async (
   root: string,
-  outdir: string,
   extra: string[]
-) => {
-  const pkg = await Bun.file(path.join(root, 'package.json')).json()
-  const runtimeDependencies = Object.fromEntries(
-    Object.entries(pkg.dependencies).filter(
-      ([name]) =>
-        extra.includes(name) || isNative(name, path.join(root, 'package.json'))
-    )
+): Promise<Record<string, string>> => {
+  const pkg = JSON.parse(
+    readFileSync(path.join(root, 'package.json'), 'utf8')
+  )
+  const deps = Object.entries(pkg.dependencies as Record<string, string>).filter(
+    ([name]) =>
+      extra.includes(name) || isNative(name, path.join(root, 'package.json'))
   )
 
-  console.log('runtime deps:', Object.keys(runtimeDependencies).join(', '))
-
-  await Bun.write(
-    path.join(outdir, 'runtime-package.json'),
-    `${JSON.stringify({ dependencies: runtimeDependencies }, null, 2)}\n`
-  )
+  console.log('runtime deps:', deps.map(([name]) => name).join(', '))
+  return Object.fromEntries(deps)
 }
 
 export const buildApp = async ({
@@ -78,26 +73,39 @@ export const buildApp = async ({
   const outdir = path.join(root, 'dist')
   await rm(outdir, { recursive: true, force: true })
 
-  const result = await Bun.build({
-    entrypoints: entrypoints.map(entry => path.join(root, entry)),
+  const external = runtimePackage
+    ? Object.keys(await runtimeDependencies(root, extraRuntimeDeps))
+    : []
+
+  await esbuild.build({
+    entryPoints: entrypoints.map(entry => path.join(root, entry)),
     outdir,
-    target: 'bun',
+    bundle: true,
+    platform: 'node',
+    target: 'node22',
+    format: 'esm',
     minify: true,
-    sourcemap: 'linked',
+    sourcemap: true,
     splitting: true,
-    naming: { entry: '[name].[ext]' },
+    entryNames: '[name]',
+    chunkNames: 'chunks/[name]-[hash]',
+    logLevel: 'info',
     plugins: [stripZodLocales],
+    external,
   })
-  if (!result.success) {
-    console.error(...result.logs)
-    process.exit(1)
-  }
+
+  // the dist folder is deployed standalone, so pin its module type explicitly
+  await writeFile(path.join(outdir, 'package.json'), '{ "type": "module" }\n')
 
   for (const [from, to] of Object.entries(copy)) {
     await cp(path.join(root, from), path.join(outdir, to), { recursive: true })
   }
 
   if (runtimePackage) {
-    await writeRuntimePackage(root, outdir, extraRuntimeDeps)
+    const deps = await runtimeDependencies(root, extraRuntimeDeps)
+    await writeFile(
+      path.join(outdir, 'runtime-package.json'),
+      `${JSON.stringify({ dependencies: deps }, null, 2)}\n`
+    )
   }
 }

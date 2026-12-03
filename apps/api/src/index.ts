@@ -1,10 +1,12 @@
 import { config } from '@rctf/config'
 import { BadEndpoint, ErrorInternal } from '@rctf/types'
 import { withTimeout } from '@rctf/util'
+import { serve, type ServerType } from '@hono/node-server'
 import { Hono, type MiddlewareHandler } from 'hono'
 import { pinoLogger } from 'hono-pino'
 import type { ContentfulStatusCode } from 'hono/utils/http-status'
 import pino from 'pino'
+import { pathToFileURL } from 'node:url'
 import type { AppEnv } from './lib/app-env'
 import { runMigrationsOnStartup } from './lib/migrations'
 import { appEnvMiddleware } from './middlewares/app-env'
@@ -19,7 +21,7 @@ import { startLeaderboardWorker, stopWorkers } from './workers'
 const logger = pino({
   level:
     process.env.LOG_LEVEL ??
-    (Bun.env.NODE_ENV === 'production' ? 'info' : 'trace'),
+    (process.env.NODE_ENV === 'production' ? 'info' : 'trace'),
   redact: [
     'req.headers.authorization',
     'req.headers.cookie',
@@ -32,6 +34,14 @@ const createApp = () => {
 
   app.use(pinoLogger({ pino: logger }))
   app.use(appEnvMiddleware)
+  // replaces Bun.serve's maxRequestBodySize (platform bounds apply on Vercel)
+  app.use(async (c, next) => {
+    const contentLength = Number(c.req.header('content-length') ?? 0)
+    if (contentLength > config.maxRequestBodySize) {
+      return c.text('Payload Too Large', 413)
+    }
+    await next()
+  })
   registerHealthRoutes(app)
   registerErrorHandlers(app)
 
@@ -158,11 +168,9 @@ const main = async () => {
   const port = Number(process.env.PORT ?? 3000)
   logger.info(`Listening on :${port}`)
 
-  const server = Bun.serve({
-    port,
+  const server: ServerType = serve({
     fetch: app.fetch,
-    idleTimeout: config.idleTimeout,
-    maxRequestBodySize: config.maxRequestBodySize,
+    port,
   })
 
   let shuttingDown = false
@@ -183,7 +191,10 @@ const main = async () => {
       forceExit.unref?.()
     }
 
-    const results = await Promise.allSettled([server.stop(), stopWorkers()])
+    const results = await Promise.allSettled([
+      new Promise<void>(resolve => server.close(() => resolve())),
+      stopWorkers(),
+    ])
     for (const result of results) {
       if (result.status === 'rejected') {
         logger.error({ err: result.reason }, 'shutdown step failed')
@@ -199,6 +210,6 @@ const main = async () => {
 }
 
 export default main
-if (import.meta.main) {
+if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   main()
 }

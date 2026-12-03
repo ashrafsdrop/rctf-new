@@ -1,5 +1,6 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 import type { PartialDeep } from 'type-fest'
 import yaml from 'yaml'
 import { getEnvBoolean, getEnvInteger, getEnvString } from './env'
@@ -8,7 +9,13 @@ import type { ServerConfig } from './types'
 type ConfigLayer = PartialDeep<ServerConfig>
 
 const CONFIG_DIRECTORY_NAME = 'rctf.d'
-const DEFAULT_SEARCH_ROOT = path.resolve(__dirname, '../../')
+// drizzle-kit transpiles this file to CJS (where import.meta.* is undefined),
+// so fall back to __dirname there
+const CURRENT_DIR: string =
+  typeof __dirname !== 'undefined'
+    ? __dirname
+    : import.meta.dirname ?? path.dirname(fileURLToPath(import.meta.url))
+const DEFAULT_SEARCH_ROOT = path.resolve(CURRENT_DIR, '../../')
 
 const optionalObjectFrom = (entries: Array<[string, unknown | undefined]>) => {
   const result: Record<string, unknown> = {}

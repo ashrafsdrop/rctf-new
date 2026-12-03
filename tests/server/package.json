@@ -3,25 +3,25 @@
   "type": "module",
   "private": true,
   "scripts": {
-    "test": "bun test"
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@electric-sql/pglite": "0.5.4",
-    "@rctf/config": "workspace:*",
-    "@rctf/db": "workspace:*",
-    "@rctf/scoring": "workspace:*",
-    "@rctf/types": "workspace:*",
-    "@rctf/util": "workspace:*",
+    "@rctf/config": "*",
+    "@rctf/db": "*",
+    "@rctf/scoring": "*",
+    "@rctf/types": "*",
+    "@rctf/util": "*",
     "@types/ioredis-mock": "8.2.8",
-    "drizzle-orm": "catalog:",
-    "hono": "catalog:",
+    "drizzle-orm": "0.45.2",
+    "hono": "4.13.13",
     "ioredis-mock": "8.13.1",
-    "mustache": "catalog:"
+    "mustache": "4.2.0"
   },
   "devDependencies": {
-    "@types/bun": "catalog:"
+    "@types/node": "24.10.9"
   },
   "peerDependencies": {
-    "typescript": "catalog:"
+    "typescript": "7.0.2"
   }
 }

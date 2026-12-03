@@ -14,17 +14,15 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@rctf/config": "workspace:*",
-    "@rctf/types": "workspace:*",
+    "@rctf/config": "*",
+    "@rctf/types": "*",
     "drizzle-kit": "0.31.10",
-    "drizzle-orm": "catalog:",
-    "postgres": "catalog:",
-    "zod": "catalog:"
+    "drizzle-orm": "0.45.2",
+    "postgres": "3.4.9",
+    "zod": "4.4.3"
   },
-  "devDependencies": {
-    "@types/bun": "catalog:"
-  },
+  "devDependencies": {},
   "peerDependencies": {
-    "typescript": "catalog:"
+    "typescript": "7.0.2"
   }
 }

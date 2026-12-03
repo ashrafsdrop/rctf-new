@@ -1,4 +1,5 @@
-import { mkdir } from 'fs/promises'
+import { mkdir, writeFile } from 'fs/promises'
+import { createHash } from 'node:crypto'
 import { dirname, join } from 'path'
 import type { UploadUrl } from './discovery.ts'
 import type { Fetcher } from './fetcher.ts'
@@ -33,10 +34,10 @@ export async function downloadUploads(options: {
         const response = await fetcher.fetchRaw(
           `${apiUrl}${upload.originalUrl}`
         )
-        await Bun.write(localPath, await response.arrayBuffer())
+        await writeFile(localPath, Buffer.from(await response.arrayBuffer()))
         urlMap.set(upload.originalUrl, upload.originalUrl)
       } else {
-        const hash = new Bun.CryptoHasher('sha256')
+        const hash = createHash('sha256')
           .update(upload.originalUrl)
           .digest('hex')
           .slice(0, 8)
@@ -48,7 +49,7 @@ export async function downloadUploads(options: {
         await mkdir(dirname(localPath), { recursive: true })
 
         const response = await fetcher.fetchRaw(upload.originalUrl)
-        await Bun.write(localPath, await response.arrayBuffer())
+        await writeFile(localPath, Buffer.from(await response.arrayBuffer()))
         urlMap.set(upload.originalUrl, localRelPath)
       }
     } catch (err) {

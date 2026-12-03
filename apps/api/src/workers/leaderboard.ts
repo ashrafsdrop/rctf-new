@@ -1,5 +1,6 @@
 import { config } from '@rctf/config'
 import { ADVISORY_LOCK_KEYS, createDatabase } from '@rctf/db'
+import { parentPort } from 'node:worker_threads'
 import { pino } from 'pino'
 import { cacheLeaderboardAndGraph } from '../cache/leaderboard'
 import { getMaxSolveCount } from '../services/challenges'
@@ -43,7 +44,7 @@ const election = createLeaderElection({
     await queue.flush()
 
     while (election.isLeader() && queue.hasPending()) {
-      await Bun.sleep(1_000)
+      await new Promise(resolve => setTimeout(resolve, 1_000))
       await queue.flush()
     }
   },
@@ -109,23 +110,24 @@ subscriber.on('message', (channel, message) => {
 
 setInterval(gatedTick, config.leaderboard.updateInterval)
 
-// @ts-ignore TS2322
-onmessage = (ev: any) => {
-  if (ev?.data?.type === 'shutdown') {
-    void election.stop().finally(() => {
-      try {
-        postMessage({ type: 'shutdown-complete' })
-      } catch {}
-    })
-    return
-  }
-  if (ev?.data?.type === 'force-update') {
-    gatedTick({ forceCache: true })
-    return
-  }
-  if (ev?.data?.type === 'recompute-decay') {
-    queue.schedule(ev.data as DecayRecomputeRequest)
-  }
+if (parentPort) {
+  parentPort.on('message', (ev: any) => {
+    if (ev?.type === 'shutdown') {
+      void election.stop().finally(() => {
+        try {
+          parentPort!.postMessage({ type: 'shutdown-complete' })
+        } catch {}
+      })
+      return
+    }
+    if (ev?.type === 'force-update') {
+      gatedTick({ forceCache: true })
+      return
+    }
+    if (ev?.type === 'recompute-decay') {
+      queue.schedule(ev as DecayRecomputeRequest)
+    }
+  })
 }
 
 election.start()
