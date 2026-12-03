@@ -40,7 +40,7 @@ jobs:
               - '.github/workflows/ci.yml'
               - '.github/workflows/_docker-build.yml'
               - '.github/workflows/_test.yml'
-              - '.github/actions/setup-bun-deps/action.yml'
+              - '.github/actions/setup-node-deps/action.yml'
             admin-bot:
               - 'package.json'
               - 'bun.lock'

@@ -18,9 +18,9 @@ jobs:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
           persist-credentials: false
-      - uses: ./.github/actions/setup-bun-deps
-      - run: bun run lint
-      - run: bun run format:check
+      - uses: ./.github/actions/setup-node-deps
+      - run: npm run lint
+      - run: npm run format:check
 
   typecheck:
     runs-on: ubuntu-24.04
@@ -28,8 +28,8 @@ jobs:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
           persist-credentials: false
-      - uses: ./.github/actions/setup-bun-deps
-      - run: bun run typecheck
+      - uses: ./.github/actions/setup-node-deps
+      - run: npm run typecheck
 
   test-server:
     runs-on: ubuntu-24.04
@@ -37,10 +37,8 @@ jobs:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
           persist-credentials: false
-      - uses: ./.github/actions/setup-bun-deps
-        with:
-          install-args: --filter @rctf/api --filter @rctf/cli --filter server-tests
-      - run: bun run test:server
+      - uses: ./.github/actions/setup-node-deps
+      - run: npm run test:server
 
   test-admin-bot:
     runs-on: ubuntu-24.04
@@ -48,10 +46,17 @@ jobs:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
           persist-credentials: false
-      - uses: ./.github/actions/setup-bun-deps
+      - uses: ./.github/actions/setup-node-deps
+      - run: npm run test:admin-bot
+
+  test-web:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
-          install-args: --filter @rctf/admin-bot --filter admin-bot-tests
-      - run: bun run test:admin-bot
+          persist-credentials: false
+      - uses: ./.github/actions/setup-node-deps
+      - run: npm run test:web
 
   test-admin-bot-e2e:
     runs-on: ubuntu-24.04
@@ -59,7 +64,5 @@ jobs:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
           persist-credentials: false
-      - uses: ./.github/actions/setup-bun-deps
-        with:
-          install-args: --filter @rctf/admin-bot --filter admin-bot-e2e-tests
-      - run: bun run test:admin-bot:e2e
+      - uses: ./.github/actions/setup-node-deps
+      - run: npm run test:admin-bot:e2e
