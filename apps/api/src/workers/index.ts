@@ -2,6 +2,7 @@ import { withTimeout } from '@rctf/util'
 import pino from 'pino'
 import { Worker } from 'node:worker_threads'
 import type { TypedRedis } from '../cache/scripts'
+import { RECOMPUTE_QUEUE_KEY } from '../services/leaderboard-tick'
 import type { RecomputeSource } from '../services/solve-points'
 
 const workerExt = process.env.WORKER_EXTENSION ?? '.ts'
@@ -171,13 +172,20 @@ export type DecayRecomputeRequest =
 const publishRecompute = (
   redis: TypedRedis | undefined,
   request: DecayRecomputeRequest
-): void =>
+): void => {
+  // durable delivery for serverless consumers (pub/sub alone is fire-and-forget)
+  redis
+    ?.lpush(RECOMPUTE_QUEUE_KEY, JSON.stringify(request))
+    .catch(err =>
+      logger.error({ err }, 'failed to enqueue leaderboard recompute')
+    )
   notifyLeaderboard(
     { type: 'recompute-decay', ...request },
     redis,
     LEADERBOARD_RECOMPUTE_CHALLENGE_CHANNEL,
     JSON.stringify(request)
   )
+}
 
 export const forceLeaderboardUpdate = (redis?: TypedRedis): void =>
   notifyLeaderboard(

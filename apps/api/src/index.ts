@@ -43,6 +43,7 @@ const createApp = () => {
     await next()
   })
   registerHealthRoutes(app)
+  registerInternalRoutes(app)
   registerErrorHandlers(app)
 
   return app
@@ -102,6 +103,33 @@ const registerHealthRoutes = (app: Hono<AppEnv>): void => {
     }
 
     return c.text('ok')
+  })
+}
+
+const registerInternalRoutes = (app: Hono<AppEnv>): void => {
+  const secret = process.env.RCTF_INTERNAL_SECRET
+  if (!secret) {
+    return
+  }
+
+  // serverless leaderboard maintenance (cron/QStash target); the resident
+  // worker is used instead on long-lived deployments
+  app.post('/api/internal/leaderboard/tick', async c => {
+    const auth = c.req.header('x-rctf-internal-secret')
+    if (auth !== secret) {
+      return c.text('forbidden', 403)
+    }
+
+    try {
+      const { runLeaderboardTick } = await import(
+        './services/leaderboard-tick'
+      )
+      const result = await runLeaderboardTick()
+      return c.json({ kind: 'goodLeaderboardTick', data: result })
+    } catch (err) {
+      c.var.logger.error({ err }, 'leaderboard tick failed')
+      return c.text('tick failed', 500)
+    }
   })
 }
 

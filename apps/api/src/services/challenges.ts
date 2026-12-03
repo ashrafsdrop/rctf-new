@@ -16,6 +16,7 @@ import {
   users,
 } from '@rctf/db'
 import { getErrorConstraint, takeUnique } from '@rctf/db/util'
+import { withTimeout } from '@rctf/util'
 import type {
   BadAlreadySolvedChallenge,
   BadChallenge,
@@ -1271,16 +1272,20 @@ export const submitFlag = async (
   }
 
   if (shouldNotifyBloodbot(bloodNumber)) {
-    getUser(db, params.userId)
-      .then(user => {
-        return sendBloodMessage(user!, challenge.data, bloodNumber)
-      })
-      .catch(err => {
-        log.error(
-          { err, challengeId: params.challengeId, userId: params.userId },
-          'bloodbot notification failed'
-        )
-      })
+    // bounded await (not fire-and-forget): serverless runtimes may freeze the
+    // function after the response, so give the webhook calls a grace period
+    void withTimeout(
+      getUser(db, params.userId).then(user =>
+        sendBloodMessage(user!, challenge.data, bloodNumber)
+      ),
+      10_000,
+      () => undefined
+    ).catch(err => {
+      log.error(
+        { err, challengeId: params.challengeId, userId: params.userId },
+        'bloodbot notification failed'
+      )
+    })
   }
 
   requestChallengeRecompute(redis, params.challengeId, 'flag')
