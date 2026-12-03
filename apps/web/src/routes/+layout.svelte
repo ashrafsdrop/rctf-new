@@ -2,6 +2,7 @@
   import '../styles/reset.css'
   import '../styles/fonts.css'
   import '../styles/color.css'
+  import '../styles/theme-iubat.css'
   import '../styles/typography.css'
   import '../styles/layout.css'
   import '../styles/shape.css'

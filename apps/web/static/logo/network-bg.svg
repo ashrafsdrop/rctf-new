@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="420" viewBox="0 0 420 420">
+  <!-- subtle circuit-network tile for the dark background -->
+  <g opacity="0.07" fill="none" stroke="#d4ff70" stroke-width="1">
+    <path d="M60 40 H150 V120 H240"/>
+    <path d="M300 20 V90 H380"/>
+    <path d="M20 200 H110 V280"/>
+    <path d="M180 240 H270 V330 H360"/>
+    <path d="M330 180 H300 V260"/>
+    <path d="M90 360 H180 V400"/>
+    <path d="M240 60 L280 100"/>
+    <path d="M340 380 L380 340"/>
+  </g>
+  <g opacity="0.1" fill="#d4ff70">
+    <circle cx="60" cy="40" r="2.5"/><circle cx="240" cy="120" r="2.5"/>
+    <circle cx="300" cy="20" r="2.5"/><circle cx="380" cy="90" r="2.5"/>
+    <circle cx="20" cy="200" r="2.5"/><circle cx="110" cy="280" r="2.5"/>
+    <circle cx="270" cy="240" r="2.5"/><circle cx="360" cy="330" r="2.5"/>
+    <circle cx="300" cy="180" r="2.5"/><circle cx="90" cy="360" r="2.5"/>
+    <circle cx="280" cy="100" r="2"/><circle cx="380" cy="340" r="2"/>
+  </g>
+  <g opacity="0.05" fill="none" stroke="#7ce2fe" stroke-width="1">
+    <path d="M150 320 H210 V370"/>
+    <path d="M40 120 V170 H90"/>
+  </g>
+  <g opacity="0.08" fill="#7ce2fe">
+    <circle cx="210" cy="370" r="2.2"/><circle cx="90" cy="170" r="2.2"/>
+  </g>
+</svg>

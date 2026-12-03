@@ -1,0 +1,33 @@
+/* ============================================================
+   IUBAT Cyber Security Club — "signal" theme
+   Concept (from the HI CTF reference): bright signal-lime accent
+   on the near-black network base, cyan traces as the secondary.
+   rCTF's Radix scales do the heavy lifting: lime-11 resolves to
+   #d4ff70 in dark mode and a readable olive-green on light.
+   ============================================================ */
+
+:root {
+  /* primary accent: filters, nav active states, editors, pickers */
+  --background-accent:       var(--lime-4);
+  --background-accent-hover: var(--lime-5);
+  --foreground-accent:       var(--lime-11);
+
+  /* links follow the signal */
+  --foreground-prose-link: var(--lime-11);
+
+  /* inline code chips read as signal tags instead of errors */
+  --foreground-prose-inline-code: var(--lime-11);
+}
+
+/* ambient circuit-network traces on the dark background only */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) body {
+    background-image: url('/logo/network-bg.svg');
+    background-size: 420px 420px;
+  }
+}
+
+:root[data-theme='dark'] body {
+  background-image: url('/logo/network-bg.svg');
+  background-size: 420px 420px;
+}
