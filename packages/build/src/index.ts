@@ -47,7 +47,7 @@ const isNative = (name: string, from: string): boolean => {
 }
 
 // only deps with native binaries can't be bundled and must stay installed
-const runtimeDependencies = async (
+const nativeDependencies = async (
   root: string,
   extra: string[]
 ): Promise<Record<string, string>> => {
@@ -59,7 +59,6 @@ const runtimeDependencies = async (
       extra.includes(name) || isNative(name, path.join(root, 'package.json'))
   )
 
-  console.log('runtime deps:', deps.map(([name]) => name).join(', '))
   return Object.fromEntries(deps)
 }
 
@@ -73,9 +72,13 @@ export const buildApp = async ({
   const outdir = path.join(root, 'dist')
   await rm(outdir, { recursive: true, force: true })
 
-  const external = runtimePackage
-    ? Object.keys(await runtimeDependencies(root, extraRuntimeDeps))
-    : []
+  // native deps must stay external in every bundle mode; they resolve from
+  // node_modules at runtime
+  const natives = await nativeDependencies(root, extraRuntimeDeps)
+  const external = Object.keys(natives)
+  if (external.length) {
+    console.log('external natives:', external.join(', '))
+  }
 
   await esbuild.build({
     entryPoints: entrypoints.map(entry => path.join(root, entry)),
@@ -107,10 +110,10 @@ export const buildApp = async ({
   }
 
   if (runtimePackage) {
-    const deps = await runtimeDependencies(root, extraRuntimeDeps)
+    console.log('runtime deps:', Object.keys(natives).join(', '))
     await writeFile(
       path.join(outdir, 'runtime-package.json'),
-      `${JSON.stringify({ dependencies: deps }, null, 2)}\n`
+      `${JSON.stringify({ dependencies: natives }, null, 2)}\n`
     )
   }
 }
