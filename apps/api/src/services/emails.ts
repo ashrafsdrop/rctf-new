@@ -1,24 +1,13 @@
-import path from 'node:path'
-import { readFile } from 'node:fs/promises'
 import { config } from '@rctf/config'
 import type { DatabaseClient } from '@rctf/db'
 import mustache from 'mustache'
 import type { TypedRedis } from '../cache/scripts'
 import { emailProvider } from '../providers/instances/emails'
+import emailHTML from '../../templates/email.html'
+import emailTXT from '../../templates/email.txt'
 import { getResolvedSettings } from './settings'
 
 export type EmailKind = 'register' | 'recover' | 'update'
-
-// FIXME(es3n1n): this is sketchy
-// TODO(es3n1n): we might want to migrate to eta/handlebars, but that's unfortunately a breaking change
-const emailHTML = await readFile(
-  path.join(import.meta.dirname, '/../../templates/email.html'),
-  'utf8'
-)
-const emailTXT = await readFile(
-  path.join(import.meta.dirname, '/../../templates/email.txt'),
-  'utf8'
-)
 
 export const formatEmailSender = (
   displayName: string,

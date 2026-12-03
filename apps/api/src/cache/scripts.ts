@@ -1,6 +1,7 @@
-import path from 'node:path'
-import { readFile } from 'node:fs/promises'
 import type Redis from 'ioredis'
+import rateLimitLua from './scripts/rate-limit.lua'
+import replaceGraphLua from './scripts/replace-graph.lua'
+import setGraphLua from './scripts/set-graph.lua'
 
 type GraphWriteCommand = (
   updateKey: string,
@@ -23,23 +24,17 @@ export type TypedRedis = Redis & {
 }
 
 export const loadLuaCommands = async (redis: Redis): Promise<TypedRedis> => {
-  const baseDir = path.resolve(import.meta.dirname, './scripts')
-
-  const loadLuaScript = async (name: string): Promise<string> => {
-    return await readFile(path.join(baseDir, name), 'utf8')
-  }
-
   redis.defineCommand('rctfMergeGraph', {
     numberOfKeys: 5,
-    lua: await loadLuaScript('set-graph.lua'),
+    lua: setGraphLua,
   })
   redis.defineCommand('rctfReplaceGraph', {
     numberOfKeys: 5,
-    lua: await loadLuaScript('replace-graph.lua'),
+    lua: replaceGraphLua,
   })
   redis.defineCommand('rctfRateLimit', {
     numberOfKeys: 1,
-    lua: await loadLuaScript('rate-limit.lua'),
+    lua: rateLimitLua,
   })
 
   return redis as TypedRedis

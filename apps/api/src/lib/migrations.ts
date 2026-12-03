@@ -1,4 +1,5 @@
 import path from 'node:path'
+import { existsSync } from 'node:fs'
 import { config } from '@rctf/config'
 import {
   ADVISORY_LOCK_KEYS,
@@ -8,7 +9,22 @@ import {
 import { migrate } from 'drizzle-orm/postgres-js/migrator'
 import type pino from 'pino'
 
-const MIGRATIONS_FOLDER = path.resolve(process.cwd(), 'packages/db/migrations')
+// resolve from cwd or any of its parents so bundles run from arbitrary dirs
+const findMigrationsFolder = (): string => {
+  for (let current = process.cwd(); ; current = path.dirname(current)) {
+    const candidate = path.join(current, 'packages/db/migrations')
+    if (existsSync(path.join(candidate, 'meta/_journal.json'))) {
+      return candidate
+    }
+
+    const parent = path.dirname(current)
+    if (parent === current) {
+      return path.resolve(process.cwd(), 'packages/db/migrations')
+    }
+  }
+}
+
+const MIGRATIONS_FOLDER = findMigrationsFolder()
 
 export const runMigrationsOnStartup = async (logger: pino.Logger) => {
   const dbConfig = config.database

@@ -91,7 +91,12 @@ export const buildApp = async ({
     chunkNames: 'chunks/[name]-[hash]',
     logLevel: 'info',
     plugins: [stripZodLocales],
+    loader: { '.lua': 'text', '.html': 'text', '.txt': 'text' },
     external,
+    // some bundled CJS deps still call require() for node builtins
+    banner: {
+      js: "import { createRequire } from 'node:module'; const require = createRequire(import.meta.url);",
+    },
   })
 
   // the dist folder is deployed standalone, so pin its module type explicitly
