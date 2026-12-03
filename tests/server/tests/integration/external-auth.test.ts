@@ -14,7 +14,7 @@ import {
   GoodUserSelfDataV2,
   Permissions,
 } from '@rctf/types'
-import { beforeAll, beforeEach, describe, expect, test } from 'bun:test'
+import { beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import { eq } from 'drizzle-orm'
 import type { Hono } from 'hono'
 import { invalidateUserCache } from '../../../../apps/api/src/cache/auth-cache'

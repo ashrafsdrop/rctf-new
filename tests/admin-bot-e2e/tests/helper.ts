@@ -9,7 +9,7 @@ import type {
 import { handleSubmission } from '../../../apps/admin-bot/src/core/runner'
 import type { JobMetadata } from '../../../apps/admin-bot/src/types'
 
-const BROWSER_CACHE_DIR = resolve(import.meta.dir, '..', '.browser-cache')
+const BROWSER_CACHE_DIR = resolve(import.meta.dirname, '..', '.browser-cache')
 export const browserManager = new BrowserManager(BROWSER_CACHE_DIR)
 
 export const browsers = ['chrome', 'firefox'] as const

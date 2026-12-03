@@ -1,6 +1,6 @@
 import { scoreProviders } from '@rctf/scoring'
 import type { ScoreContext } from '@rctf/scoring/base'
-import { describe, expect, test } from 'bun:test'
+import { describe, expect, test } from 'vitest'
 
 const baseCtx: ScoreContext = {
   minPoints: 100,

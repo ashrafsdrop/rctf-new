@@ -12,7 +12,7 @@ import {
   GoodFlag,
   Permissions,
 } from '@rctf/types'
-import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
+import { afterAll, beforeAll, describe, expect, test } from 'vitest'
 import { eq } from 'drizzle-orm'
 import type { Hono } from 'hono'
 import { getApp, request } from '../../app'

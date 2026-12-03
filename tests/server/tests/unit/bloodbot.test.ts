@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'bun:test'
+import { describe, expect, test } from 'vitest'
 import mustache from 'mustache'
 import { buildBloodMessageView } from '../../../../apps/api/src/services/bloodbot-view'
 import { ServerConfigSchema } from '../../../../packages/config/src/types'

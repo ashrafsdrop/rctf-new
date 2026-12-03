@@ -1,12 +1,12 @@
 import type { PostgresClient } from '@rctf/db'
-import { describe, expect, mock, test } from 'bun:test'
+import { describe, expect, test, vi } from 'vitest'
 import { createLeaderElection } from '../../../../apps/api/src/workers/leader-election'
 
 type QueryHandler = (query: string) => unknown[] | Promise<unknown[]>
 
 const createFakeLockClient = (handle: QueryHandler) => {
   const queries: string[] = []
-  const end = mock(async () => {})
+  const end = vi.fn(async () => {})
   const client = Object.assign(
     (strings: TemplateStringsArray, ..._params: unknown[]) => {
       const query = strings.join('?')
@@ -19,9 +19,9 @@ const createFakeLockClient = (handle: QueryHandler) => {
 }
 
 const createLogger = () => ({
-  info: mock(() => {}),
-  warn: mock(() => {}),
-  error: mock(() => {}),
+  info: vi.fn(() => {}),
+  warn: vi.fn(() => {}),
+  error: vi.fn(() => {}),
 })
 
 const waitFor = async (condition: () => boolean): Promise<void> => {
@@ -50,7 +50,7 @@ describe('leader election', () => {
       }
       return [{ pid: 1 }]
     })
-    const onAcquired = mock(() => {})
+    const onAcquired = vi.fn(() => {})
     const election = createLeaderElection({
       ...baseOptions,
       onAcquired,
@@ -76,7 +76,7 @@ describe('leader election', () => {
       }
       return [{ pid: 1 }]
     })
-    const onAcquired = mock(() => {})
+    const onAcquired = vi.fn(() => {})
     const election = createLeaderElection({
       ...baseOptions,
       onAcquired,
@@ -100,8 +100,8 @@ describe('leader election', () => {
       }
       return [{ pid }]
     })
-    const onAcquired = mock(() => {})
-    const onLost = mock(() => {})
+    const onAcquired = vi.fn(() => {})
+    const onLost = vi.fn(() => {})
     const election = createLeaderElection({
       ...baseOptions,
       onAcquired,
@@ -133,7 +133,7 @@ describe('leader election', () => {
       }
       return [{ pid: 1 }]
     })
-    const onLost = mock(() => {})
+    const onLost = vi.fn(() => {})
     const election = createLeaderElection({
       ...baseOptions,
       onLost,
@@ -165,8 +165,8 @@ describe('leader election', () => {
       }
       return [{ pid: 1 }]
     })
-    const onAcquired = mock(() => {})
-    const onLost = mock(() => {})
+    const onAcquired = vi.fn(() => {})
+    const onLost = vi.fn(() => {})
     const election = createLeaderElection({
       ...baseOptions,
       onAcquired,
@@ -221,7 +221,7 @@ describe('leader election', () => {
       }
       return [{ pid: 1 }]
     })
-    const onAcquired = mock(() => {})
+    const onAcquired = vi.fn(() => {})
     const election = createLeaderElection({
       ...baseOptions,
       onAcquired,

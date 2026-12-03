@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'bun:test'
+import { describe, expect, test } from 'vitest'
 import type { HooksConfig } from '../../../../apps/admin-bot/src/browser/hooks'
 import { TargetTracker } from '../../../../apps/admin-bot/src/browser/hooks/targets'
 import { BufferedOutputHandler } from '../../../../apps/admin-bot/src/core/output'

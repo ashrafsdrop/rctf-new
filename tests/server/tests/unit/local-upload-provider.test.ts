@@ -1,7 +1,7 @@
 import fs from 'fs'
 import os from 'os'
 import path from 'path'
-import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
+import { afterAll, beforeAll, describe, expect, test } from 'vitest'
 import { Hono } from 'hono'
 import LocalProvider from '../../../../apps/api/src/providers/uploads/local'
 
@@ -34,7 +34,7 @@ describe('local upload provider', () => {
 
   test('does not serve files outside the upload directory', async () => {
     const target = path.join(uploadDirectory, '..', 'secret.txt')
-    expect(await Bun.file(target).exists()).toBe(true)
+    expect(fs.existsSync(target)).toBe(true)
 
     for (const evil of ['..%2Fsecret.txt', '%2e%2e%2fsecret.txt']) {
       const res = await app.request(`/uploads/${evil}`)

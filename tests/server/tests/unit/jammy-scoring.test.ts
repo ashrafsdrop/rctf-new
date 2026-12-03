@@ -1,6 +1,6 @@
 import type { ScoreContext } from '@rctf/scoring/base'
 import JammyProvider from '@rctf/scoring/jammy'
-import { describe, expect, test } from 'bun:test'
+import { describe, expect, test } from 'vitest'
 
 describe('jammy-scoring', () => {
   // Test data generated from reference Python implementation

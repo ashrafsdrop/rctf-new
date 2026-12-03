@@ -13,7 +13,7 @@ import {
   describe,
   expect,
   test,
-} from 'bun:test'
+} from 'vitest'
 import { eq } from 'drizzle-orm'
 import type { Hono } from 'hono'
 import { cacheLeaderboardAndGraph } from '../../../../apps/api/src/cache/leaderboard'

@@ -1,5 +1,5 @@
 import { config } from '@rctf/config'
-import { describe, expect, test } from 'bun:test'
+import { describe, expect, test } from 'vitest'
 import {
   createToken,
   parseToken,

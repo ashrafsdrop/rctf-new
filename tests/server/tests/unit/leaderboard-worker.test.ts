@@ -1,4 +1,4 @@
-import { describe, expect, mock, test } from 'bun:test'
+import { describe, expect, test, vi } from 'vitest'
 import type { CalculatedLeaderboard } from '../../../../apps/api/src/cache/leaderboard'
 import { createLeaderboardTickRunner } from '../../../../apps/api/src/workers/leaderboard-runner'
 
@@ -36,7 +36,7 @@ describe('leaderboard worker tick runner', () => {
       { wait: Promise.resolve(), score: 178 },
     ]
 
-    const calculate = mock(async () => {
+    const calculate = vi.fn(async () => {
       const next = calculations.shift()
       if (!next) {
         throw new Error('unexpected calculation')
@@ -48,11 +48,11 @@ describe('leaderboard worker tick runner', () => {
         recomputedFromScratch: false,
       }
     })
-    const createCalculator = mock(() => calculate)
-    const cacheLeaderboardAndGraph = mock(async () => {})
+    const createCalculator = vi.fn(() => calculate)
+    const cacheLeaderboardAndGraph = vi.fn(async () => {})
     const logger = {
-      error: mock(() => {}),
-      warn: mock(() => {}),
+      error: vi.fn(() => {}),
+      warn: vi.fn(() => {}),
     }
     const runner = createLeaderboardTickRunner({
       db: {} as any,

@@ -9,7 +9,7 @@ import {
   users,
   type ChallengeData,
 } from '@rctf/db'
-import { beforeAll, beforeEach, describe, expect, test } from 'bun:test'
+import { beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import { and, eq } from 'drizzle-orm'
 import RedisMock from 'ioredis-mock'
 import {
@@ -42,7 +42,7 @@ const upsertDynamicSolves = async (
   ...args: Parameters<typeof rawUpsertDynamicSolves>
 ): ReturnType<typeof rawUpsertDynamicSolves> => {
   const result = await rawUpsertDynamicSolves(...args)
-  await Bun.sleep(3)
+  await new Promise(r => setTimeout(r, 3))
   return result
 }
 

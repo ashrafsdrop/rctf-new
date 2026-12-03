@@ -1,5 +1,5 @@
 import { ALL_PERMISSIONS, Permissions } from '@rctf/types'
-import { describe, expect, test } from 'bun:test'
+import { describe, expect, test } from 'vitest'
 import { formatPerms, parsePermsList } from '../../../../apps/cli/src/lib/perms'
 
 describe('ALL_PERMISSIONS', () => {

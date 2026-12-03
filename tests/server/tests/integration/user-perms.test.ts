@@ -1,7 +1,7 @@
 import { config } from '@rctf/config'
 import { createDatabase } from '@rctf/db'
 import { ALL_PERMISSIONS, Permissions } from '@rctf/types'
-import { beforeEach, describe, expect, test } from 'bun:test'
+import { beforeEach, describe, expect, test } from 'vitest'
 import {
   getCachedUser,
   setCachedUser,

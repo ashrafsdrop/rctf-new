@@ -1,6 +1,6 @@
 import { config } from '@rctf/config'
 import { BadBody, GoodLeaderboard } from '@rctf/types'
-import { beforeAll, describe, test } from 'bun:test'
+import { beforeAll, describe, test } from 'vitest'
 import type { Hono } from 'hono'
 import { getApp, request } from '../../app'
 import { expectResponse } from '../../util'

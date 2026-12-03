@@ -1,7 +1,7 @@
 import { config } from '@rctf/config'
 import { createDatabase, users } from '@rctf/db'
 import { BadBody, BadPerms, Permissions } from '@rctf/types'
-import { beforeAll, beforeEach, describe, expect, test } from 'bun:test'
+import { beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import { eq } from 'drizzle-orm'
 import type { Hono } from 'hono'
 import { getApp, request } from '../../app'

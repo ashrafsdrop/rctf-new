@@ -7,7 +7,7 @@ import {
   scoreEvents,
   type ChallengeData,
 } from '@rctf/db'
-import { beforeAll, describe, expect, test } from 'bun:test'
+import { beforeAll, describe, expect, test } from 'vitest'
 import { inArray } from 'drizzle-orm'
 import { getGraphForEntries } from '../../../../apps/api/src/cache/leaderboard'
 import { createRedis } from '../../../../apps/api/src/util/redis'

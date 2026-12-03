@@ -14,7 +14,7 @@ import type { ScoreContext, ScoreProvider } from '@rctf/scoring/base'
 import ClassicProvider from '@rctf/scoring/classic'
 import JammyProvider from '@rctf/scoring/jammy'
 import LegacyProvider from '@rctf/scoring/legacy'
-import { afterEach, describe, expect, mock, test } from 'bun:test'
+import { afterEach, describe, expect, test, vi } from 'vitest'
 import { eq } from 'drizzle-orm'
 import type { PinoLogger } from 'hono-pino'
 import type { TypedRedis } from '../../../../apps/api/src/cache/scripts'
@@ -812,9 +812,9 @@ describe('persistent decay point recomputes', () => {
       .set({ data: { ...challenge.data, points: { min: 50, max: 1000 } } })
       .where(eq(challenges.id, challenge.id))
 
-    const publish = mock(async () => 0 as 0 | 1)
+    const publish = vi.fn(async () => 0 as 0 | 1)
     const redis = { publish } as unknown as TypedRedis
-    const logger = { error: mock(() => {}) } as unknown as PinoLogger
+    const logger = { error: vi.fn(() => {}) } as unknown as PinoLogger
 
     await applyChallengeConfigChange(db, redis, logger, challenge.id)
 

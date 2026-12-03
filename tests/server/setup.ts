@@ -2,7 +2,7 @@ import path from 'path'
 import { PGlite } from '@electric-sql/pglite'
 import { citext } from '@electric-sql/pglite/contrib/citext'
 import { pg_trgm } from '@electric-sql/pglite/contrib/pg_trgm'
-import { afterAll, mock } from 'bun:test'
+import { afterAll, vi } from 'vitest'
 import { DrizzleQueryError } from 'drizzle-orm'
 import { drizzle } from 'drizzle-orm/pglite'
 import { migrate } from 'drizzle-orm/pglite/migrator'
@@ -11,9 +11,9 @@ import { loadLuaCommands } from '../../apps/api/src/cache/scripts'
 import * as locks from '../../packages/db/src/locks'
 import * as schema from '../../packages/db/src/schema'
 
-const testConfigDir = path.resolve(import.meta.dir, 'data/rctf.d')
+const testConfigDir = path.resolve(import.meta.dirname, 'data/rctf.d')
 const migrationsFolder = path.resolve(
-  import.meta.dir,
+  import.meta.dirname,
   '../../packages/db/migrations'
 )
 process.env.LOG_LEVEL = 'silent'
@@ -99,7 +99,7 @@ const pgClientMock = Object.assign(
   { end: async () => {} }
 )
 
-mock.module('@rctf/db', () => {
+vi.mock('@rctf/db', () => {
   return {
     ...locks,
     ...schema,
@@ -110,18 +110,24 @@ mock.module('@rctf/db', () => {
   }
 })
 
-mock.module('@rctf/db/util', () => {
+vi.mock('@rctf/db/util', () => {
   return {
     getErrorConstraint,
     takeUnique,
   }
 })
 
-mock.module('@rctf/config', () => {
-  const { loadFileConfigs } = require('../../packages/config/src/loader')
-  const { normalizeConfig } = require('../../packages/config/src/normalize')
-  const { ServerConfigSchema } = require('../../packages/config/src/types')
-  const env = require('../../packages/config/src/env')
+vi.mock('@rctf/config', async () => {
+  const { loadFileConfigs } = await import(
+    '../../packages/config/src/loader.ts'
+  )
+  const { normalizeConfig } = await import(
+    '../../packages/config/src/normalize.ts'
+  )
+  const { ServerConfigSchema } = await import(
+    '../../packages/config/src/types.ts'
+  )
+  const env = await import('../../packages/config/src/env.ts')
   const config = normalizeConfig(
     ServerConfigSchema.parse(loadFileConfigs(testConfigDir)[0])
   )
@@ -131,7 +137,7 @@ mock.module('@rctf/config', () => {
 const mockRedisInstance = new RedisMock()
 const typedMockRedis = await loadLuaCommands(mockRedisInstance)
 
-mock.module('../../apps/api/src/util/redis', () => {
+vi.mock('../../apps/api/src/util/redis', () => {
   return {
     createRedis: async () => typedMockRedis,
   }

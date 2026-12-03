@@ -1,5 +1,5 @@
 import { challenges, createDatabase, users, type FlagEntry } from '@rctf/db'
-import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
+import { afterAll, beforeAll, describe, expect, test } from 'vitest'
 import { eq, inArray } from 'drizzle-orm'
 import {
   FlagProvider,

@@ -14,7 +14,7 @@ import {
   BadSignature,
   GoodDynamicScores,
 } from '@rctf/types'
-import { beforeEach, describe, expect, test } from 'bun:test'
+import { beforeEach, describe, expect, test } from 'vitest'
 import { eq } from 'drizzle-orm'
 import { Hono } from 'hono'
 import {

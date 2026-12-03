@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, mock, test } from 'bun:test'
+import { afterEach, describe, expect, test, vi } from 'vitest'
 import { scoreProvider } from '../../../../apps/api/src/providers/instances/score'
 import { createRecomputeQueue } from '../../../../apps/api/src/workers/leaderboard-recompute'
 
@@ -29,13 +29,13 @@ const makeQueue = (
   const getMaxSolves =
     currentMaxSolves === undefined
       ? undefined
-      : mock(async () => currentMaxSolves!)
-  const applyForChallenge = mock(
+      : vi.fn(async () => currentMaxSolves!)
+  const applyForChallenge = vi.fn(
     async (_id: string, _src: string, _maxSolves?: number) => {}
   )
-  const applyForAll = mock(async (_src: string) => {})
-  const onFlushed = mock(async () => {})
-  const logger = { error: mock(() => {}) }
+  const applyForAll = vi.fn(async (_src: string) => {})
+  const onFlushed = vi.fn(async () => {})
+  const logger = { error: vi.fn(() => {}) }
   const queue = createRecomputeQueue({
     debounceMs: 0,
     applyForChallenge,
@@ -236,7 +236,7 @@ describe('recompute queue enqueue/flush', () => {
     const calls: string[] = []
     let active = 0
     let maxActive = 0
-    const applyForChallenge = mock(async (id: string) => {
+    const applyForChallenge = vi.fn(async (id: string) => {
       calls.push(id)
       active++
       maxActive = Math.max(maxActive, active)
@@ -252,9 +252,9 @@ describe('recompute queue enqueue/flush', () => {
     const q = createRecomputeQueue({
       debounceMs: 0,
       applyForChallenge,
-      applyForAll: mock(async () => {}),
-      onFlushed: mock(async () => {}),
-      logger: { error: mock(() => {}) },
+      applyForAll: vi.fn(async () => {}),
+      onFlushed: vi.fn(async () => {}),
+      logger: { error: vi.fn(() => {}) },
     })
 
     q.schedule({ scope: 'challenge', challengeId: 'c1', source: 'flag' })
@@ -275,12 +275,12 @@ describe('recompute queue enqueue/flush', () => {
   test('applyForAll errors are logged but do not throw', async () => {
     requireNothing()
     const { queue, logger, onFlushed } = makeQueue()
-    const applyForAll = mock(async () => {
+    const applyForAll = vi.fn(async () => {
       throw new Error('boom')
     })
     const failing = createRecomputeQueue({
       debounceMs: 0,
-      applyForChallenge: mock(async () => {}),
+      applyForChallenge: vi.fn(async () => {}),
       applyForAll,
       onFlushed,
       logger,
@@ -298,16 +298,16 @@ describe('recompute queue enqueue/flush', () => {
 
   test('shouldFlush=false parks pending work until a later flush', async () => {
     requireNothing()
-    const onFlushed = mock(async () => {})
-    const logger = { error: mock(() => {}) }
-    const applyForChallenge = mock(
+    const onFlushed = vi.fn(async () => {})
+    const logger = { error: vi.fn(() => {}) }
+    const applyForChallenge = vi.fn(
       async (_id: string, _src: string, _maxSolves?: number) => {}
     )
     let gateOpen = false
     const q = createRecomputeQueue({
       debounceMs: 0,
       applyForChallenge,
-      applyForAll: mock(async () => {}),
+      applyForAll: vi.fn(async () => {}),
       shouldFlush: () => gateOpen,
       onFlushed,
       logger,
@@ -328,18 +328,18 @@ describe('recompute queue enqueue/flush', () => {
 
   test('scheduled shouldFlush=false parks pending work without a retry loop', async () => {
     requireNothing()
-    const logger = { error: mock(() => {}) }
-    const applyForChallenge = mock(async () => {})
+    const logger = { error: vi.fn(() => {}) }
+    const applyForChallenge = vi.fn(async () => {})
     let shouldFlushCalls = 0
     const q = createRecomputeQueue({
       debounceMs: 0,
       applyForChallenge,
-      applyForAll: mock(async () => {}),
+      applyForAll: vi.fn(async () => {}),
       shouldFlush: () => {
         shouldFlushCalls++
         return false
       },
-      onFlushed: mock(async () => {}),
+      onFlushed: vi.fn(async () => {}),
       logger,
     })
 
@@ -356,9 +356,9 @@ describe('recompute queue enqueue/flush', () => {
 
   test('hasPending tracks queued and re-parked work', async () => {
     requireNothing()
-    const logger = { error: mock(() => {}) }
+    const logger = { error: vi.fn(() => {}) }
     let failures = 1
-    const applyForAll = mock(async () => {
+    const applyForAll = vi.fn(async () => {
       if (failures > 0) {
         failures--
         throw new Error('boom')
@@ -366,9 +366,9 @@ describe('recompute queue enqueue/flush', () => {
     })
     const q = createRecomputeQueue({
       debounceMs: 0,
-      applyForChallenge: mock(async () => {}),
+      applyForChallenge: vi.fn(async () => {}),
       applyForAll,
-      onFlushed: mock(async () => {}),
+      onFlushed: vi.fn(async () => {}),
       logger,
     })
 
@@ -386,10 +386,10 @@ describe('recompute queue enqueue/flush', () => {
 
   test('requeues a failed per-challenge recompute instead of dropping it', async () => {
     requireNothing()
-    const onFlushed = mock(async () => {})
-    const logger = { error: mock(() => {}) }
+    const onFlushed = vi.fn(async () => {})
+    const logger = { error: vi.fn(() => {}) }
     let attempts = 0
-    const applyForChallenge = mock(async () => {
+    const applyForChallenge = vi.fn(async () => {
       attempts++
       if (attempts === 1) {
         throw new Error('boom')
@@ -398,7 +398,7 @@ describe('recompute queue enqueue/flush', () => {
     const q = createRecomputeQueue({
       debounceMs: 0,
       applyForChallenge,
-      applyForAll: mock(async () => {}),
+      applyForAll: vi.fn(async () => {}),
       onFlushed,
       logger,
     })

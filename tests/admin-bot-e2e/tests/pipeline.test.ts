@@ -1,4 +1,5 @@
-import { beforeAll, describe, expect, test } from 'bun:test'
+import { serve } from '@hono/node-server'
+import { beforeAll, afterAll, describe, expect, test } from 'vitest'
 import { Hono } from 'hono'
 import { ChallengeLoader } from '../../../apps/admin-bot/src/core/loader'
 import { PlatformClient } from '../../../apps/admin-bot/src/core/platform'
@@ -72,11 +73,11 @@ for (const browser of browsers) {
       })
 
       const { app, getCompleted, getFailed } = createMockPlatform(source)
-      const server = Bun.serve({ port: 0, fetch: app.fetch })
+      const server = serve({ fetch: app.fetch, port: 0 })
 
       try {
         const platform = new PlatformClient(
-          `http://localhost:${server.port}`,
+          `http://localhost:${server.address().port}`,
           'secret'
         )
         const challenges = new ChallengeLoader()
@@ -86,7 +87,7 @@ for (const browser of browsers) {
         expect(getCompleted()!.logs).toContain('finished visiting')
         expect(getFailed()).toBeNull()
       } finally {
-        server.stop()
+        await new Promise<void>(resolve => server.close(() => resolve()))
       }
     }, 30_000)
 
@@ -98,11 +99,11 @@ for (const browser of browsers) {
       })
 
       const { app, getCompleted, getFailed } = createMockPlatform(source)
-      const server = Bun.serve({ port: 0, fetch: app.fetch })
+      const server = serve({ fetch: app.fetch, port: 0 })
 
       try {
         const platform = new PlatformClient(
-          `http://localhost:${server.port}`,
+          `http://localhost:${server.address().port}`,
           'secret'
         )
         const challenges = new ChallengeLoader()
@@ -117,7 +118,7 @@ for (const browser of browsers) {
         expect(getFailed()!.logs).toContain('timed out')
         expect(getCompleted()).toBeNull()
       } finally {
-        server.stop()
+        await new Promise<void>(resolve => server.close(() => resolve()))
       }
     }, 30_000)
 
@@ -128,11 +129,11 @@ for (const browser of browsers) {
       })
 
       const { app, getCompleted, getFailed } = createMockPlatform(source)
-      const server = Bun.serve({ port: 0, fetch: app.fetch })
+      const server = serve({ fetch: app.fetch, port: 0 })
 
       try {
         const platform = new PlatformClient(
-          `http://localhost:${server.port}`,
+          `http://localhost:${server.address().port}`,
           'secret'
         )
         const challenges = new ChallengeLoader()
@@ -147,7 +148,7 @@ for (const browser of browsers) {
         expect(getFailed()!.logs).toContain('hit internal server error')
         expect(getCompleted()).toBeNull()
       } finally {
-        server.stop()
+        await new Promise<void>(resolve => server.close(() => resolve()))
       }
     }, 30_000)
 
@@ -169,11 +170,11 @@ for (const browser of browsers) {
         c.json({ kind: 'goodComplete', data: { ok: true } })
       )
 
-      const server = Bun.serve({ port: 0, fetch: mockApp.fetch })
+      const server = serve({ port: 0, fetch: mockApp.fetch })
 
       try {
         const platform = new PlatformClient(
-          `http://localhost:${server.port}`,
+          `http://localhost:${server.address().port}`,
           'secret'
         )
         const challenges = new ChallengeLoader()
@@ -186,7 +187,7 @@ for (const browser of browsers) {
 
         expect(failCalled).toBe(true)
       } finally {
-        server.stop()
+        await new Promise<void>(resolve => server.close(() => resolve()))
       }
     }, 30_000)
   })

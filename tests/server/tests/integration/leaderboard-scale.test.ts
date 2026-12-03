@@ -1,6 +1,6 @@
 import { config } from '@rctf/config'
 import { challenges, createDatabase, scoreEvents, users } from '@rctf/db'
-import { beforeEach, describe, expect, test } from 'bun:test'
+import { beforeEach, describe, expect, test } from 'vitest'
 import { eq } from 'drizzle-orm'
 import {
   cacheLeaderboardAndGraph,

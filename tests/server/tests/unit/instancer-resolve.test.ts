@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'bun:test'
+import { describe, expect, test } from 'vitest'
 import { resolveInstancerConfigs } from '../../../../apps/api/src/providers/instancer/resolve'
 
 const provider = (name: string) => ({ name, options: {} })

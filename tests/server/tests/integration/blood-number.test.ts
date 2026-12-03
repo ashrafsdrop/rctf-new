@@ -1,6 +1,6 @@
 import { config } from '@rctf/config'
 import { createDatabase, solves, users } from '@rctf/db'
-import { afterAll, describe, expect, test } from 'bun:test'
+import { afterAll, describe, expect, test } from 'vitest'
 import { eq } from 'drizzle-orm'
 import { createSolveAndGetBloodNumber } from '../../../../apps/api/src/services/challenges'
 import { generateChallenge, generateRealTestUser } from '../../util'

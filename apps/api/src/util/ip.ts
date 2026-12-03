@@ -63,19 +63,21 @@ function getForwardedFor(ctx: Context, remoteIp: string | undefined): string[] {
 
 export function getIp(ctx: Context): string {
   // socket info is unavailable behind serverless adapters (e.g. Vercel
-  // functions); there the proxy headers are always authoritative
+  // functions) and for synthetic test requests; there the proxy headers are
+  // authoritative, defaulting to loopback as bun's conninfo did
   let remoteIp: string | undefined
   try {
     remoteIp = getConnInfo(ctx)?.remote?.address ?? undefined
   } catch {
     remoteIp = undefined
   }
+  remoteIp ??= '127.0.0.1'
   if (remoteIp?.startsWith('::ffff:')) {
     remoteIp = remoteIp.slice(7)
   }
 
   if (config.proxy.cloudflare) {
-    return ctx.req.header('cf-connecting-ip') ?? remoteIp ?? ''
+    return ctx.req.header('cf-connecting-ip') ?? remoteIp
   }
 
   const forwardedFor = getForwardedFor(ctx, remoteIp)
@@ -87,12 +89,5 @@ export function getIp(ctx: Context): string {
     forwardedFor.length = i + 1
   }
 
-  if (!forwardedFor.length) {
-    if (!remoteIp) {
-      throw new Error('Could not determine remote IP address')
-    }
-    return remoteIp
-  }
-
-  return forwardedFor[forwardedFor.length - 1]!
+  return forwardedFor.length ? forwardedFor[forwardedFor.length - 1]! : remoteIp
 }

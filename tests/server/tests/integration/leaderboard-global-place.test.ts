@@ -6,7 +6,7 @@ import {
   users,
   type ChallengeData,
 } from '@rctf/db'
-import { afterEach, beforeEach, describe, expect, test } from 'bun:test'
+import { afterEach, beforeEach, describe, expect, test } from 'vitest'
 import { eq, sql } from 'drizzle-orm'
 import {
   cacheLeaderboardAndGraph,

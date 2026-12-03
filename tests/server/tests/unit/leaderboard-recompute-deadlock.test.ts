@@ -1,4 +1,4 @@
-import { describe, expect, mock, test } from 'bun:test'
+import { describe, expect, test, vi } from 'vitest'
 import { createRecomputeQueue } from '../../../../apps/api/src/workers/leaderboard-recompute'
 
 type SimulatedTx = {
@@ -135,7 +135,7 @@ const createOppositeOrderChallengeRecompute = () => {
   const deadlocks: Array<{ challengeId: string; error: unknown }> = []
   const lockEvents: Array<{ challengeId: string; userId: string }> = []
 
-  const applyForChallenge = mock(async (challengeId: string) => {
+  const applyForChallenge = vi.fn(async (challengeId: string) => {
     const solveOrder = solveOrders.get(challengeId)
     if (!solveOrder) {
       throw new Error(`unknown challenge ${challengeId}`)
@@ -172,7 +172,7 @@ const createExternallyDeadlockingRecompute = () => {
   const deadlocks: Array<{ challengeId: string; error: unknown }> = []
   const lockEvents: Array<{ challengeId: string; userId: string }> = []
 
-  const applyForChallenge = mock(async (challengeId: string) => {
+  const applyForChallenge = vi.fn(async (challengeId: string) => {
     const recomputeTx = locks.begin(`${challengeId}:recompute`)
     let externalRelease: (() => void) | undefined
     let externalWait: Promise<void> | undefined
@@ -212,12 +212,12 @@ const createExternallyDeadlockingRecompute = () => {
 describe('recompute queue deadlock behavior', () => {
   test('per-challenge recomputes avoid deadlocking opposite user-row lock order', async () => {
     const recompute = createOppositeOrderChallengeRecompute()
-    const logger = { error: mock(() => {}) }
+    const logger = { error: vi.fn(() => {}) }
     const queue = createRecomputeQueue({
       debounceMs: 0,
       applyForChallenge: recompute.applyForChallenge,
-      applyForAll: mock(async () => {}),
-      onFlushed: mock(async () => {}),
+      applyForAll: vi.fn(async () => {}),
+      onFlushed: vi.fn(async () => {}),
       logger,
     })
 
@@ -249,12 +249,12 @@ describe('recompute queue deadlock behavior', () => {
 
   test('scheduled deadlocked recompute work self-heals without an external schedule', async () => {
     const recompute = createExternallyDeadlockingRecompute()
-    const logger = { error: mock(() => {}) }
-    const onFlushed = mock(async () => {})
+    const logger = { error: vi.fn(() => {}) }
+    const onFlushed = vi.fn(async () => {})
     const queue = createRecomputeQueue({
       debounceMs: 0,
       applyForChallenge: recompute.applyForChallenge,
-      applyForAll: mock(async () => {}),
+      applyForAll: vi.fn(async () => {}),
       onFlushed,
       logger,
     })

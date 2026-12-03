@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'bun:test'
+import { describe, expect, test } from 'vitest'
 import type { RegexRule } from '../../../../apps/admin-bot/src/core/pac'
 import { Challenge } from '../../../../apps/admin-bot/src/types'
 

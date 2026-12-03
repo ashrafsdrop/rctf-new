@@ -1,4 +1,6 @@
-import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
+import { serve, type ServerType } from '@hono/node-server'
+import type { AddressInfo } from 'node:net'
+import { afterAll, beforeAll, describe, expect, test } from 'vitest'
 import {
   defaultChromeArguments,
   defaultFirefoxArguments,
@@ -39,22 +41,22 @@ const pacBrowserConfigs: Record<BrowserType, BrowserPacConfig> = {
   },
 }
 
-let server: ReturnType<typeof Bun.serve>
+let server: ServerType
 let serverPort: number
 
 beforeAll(async () => {
-  server = Bun.serve({
+  server = serve({
     port: 0,
     hostname: '127.0.0.1',
     fetch(req) {
       return new Response(`ok:${new URL(req.url).pathname}`, { status: 200 })
     },
   })
-  serverPort = server.port!
+  serverPort = (server.address() as AddressInfo).port
 }, 5_000)
 
-afterAll(() => {
-  server.stop(true)
+afterAll(async () => {
+  await new Promise<void>(resolve => server.close(() => resolve()))
 })
 
 const r = (pattern: string, flags?: string) => ({ pattern, flags })

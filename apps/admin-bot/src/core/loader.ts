@@ -60,7 +60,18 @@ export class ChallengeLoader {
         }
       }
 
+      // esbuild's cjs output is a module body, not a factory expression, so
+      // wrap it in node's module wrapper before evaluating
       const transpiled = result.outputFiles[0]!.text
+      const moduleFactory = eval(
+        `(function (exports, require, module, __filename, __dirname) {\n${transpiled}\n})`
+      ) as (
+        exports: any,
+        require: NodeJS.Require,
+        module: { exports: any },
+        filename: string,
+        dirname: string
+      ) => void
 
       const moduleExports: any = {}
       const module = { exports: moduleExports }
@@ -76,7 +87,7 @@ export class ChallengeLoader {
       }
 
       // oxlint-disable-next-line no-eval -- the challenge code is trusted
-      eval(transpiled)(
+      moduleFactory(
         moduleExports,
         customRequire,
         module,

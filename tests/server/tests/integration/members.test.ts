@@ -13,7 +13,7 @@ import {
   describe,
   expect,
   test,
-} from 'bun:test'
+} from 'vitest'
 import type { Hono } from 'hono'
 import { getApp, request } from '../../app'
 import {

@@ -1,5 +1,5 @@
 import { BadPerms, Permissions } from '@rctf/types'
-import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
+import { afterAll, beforeAll, describe, expect, test } from 'vitest'
 import type { Hono } from 'hono'
 import { createToken, TokenKind } from '../../../../apps/api/src/lib/tokens'
 import { getApp, request } from '../../app'

@@ -11,7 +11,7 @@ import {
   type User,
 } from '@rctf/db'
 import type { ResponseDefinition } from '@rctf/types'
-import { expect } from 'bun:test'
+import { expect } from 'vitest'
 import { eq } from 'drizzle-orm'
 import { createToken, TokenKind } from '../../apps/api/src/lib/tokens'
 

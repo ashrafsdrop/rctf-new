@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'bun:test'
+import { describe, expect, test } from 'vitest'
 import {
   countDynamicFlagCarrierBits,
   DYNAMIC_FLAG_MIN_BITS,

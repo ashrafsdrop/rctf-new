@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'bun:test'
+import { describe, expect, test } from 'vitest'
 import { buildPac } from '../../../../apps/admin-bot/src/core/pac'
 import type { RestrictedDomainsConfig } from '../../../../apps/admin-bot/src/core/pac'
 

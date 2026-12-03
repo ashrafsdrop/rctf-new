@@ -1,5 +1,5 @@
 import { config } from '@rctf/config'
-import { describe, expect, mock, test } from 'bun:test'
+import { describe, expect, test, vi } from 'vitest'
 import {
   cacheLeaderboardAndGraph,
   getGraphForEntries,
@@ -14,20 +14,20 @@ const createMockRedis = () => {
   return {
     store,
     hashStore,
-    get: mock(async (key: string) => store.get(key) ?? null),
-    set: mock(async (key: string, value: string) => {
+    get: vi.fn(async (key: string) => store.get(key) ?? null),
+    set: vi.fn(async (key: string, value: string) => {
       store.set(key, value)
       return 'OK'
     }),
-    hmget: mock(async (key: string, fields: string[]) => {
+    hmget: vi.fn(async (key: string, fields: string[]) => {
       const hash = hashStore.get(key)
       return fields.map(f => hash?.get(f) ?? null)
     }),
-    hget: mock(async (key: string, field: string) => {
+    hget: vi.fn(async (key: string, field: string) => {
       const hash = hashStore.get(key)
       return hash?.get(field) ?? null
     }),
-    hset: mock(async (key: string, ...args: string[]) => {
+    hset: vi.fn(async (key: string, ...args: string[]) => {
       let hash = hashStore.get(key)
       if (!hash) {
         hash = new Map()
@@ -38,7 +38,7 @@ const createMockRedis = () => {
       }
       return args.length / 2
     }),
-    rctfMergeGraph: mock(
+    rctfMergeGraph: vi.fn(
       async (
         updateKey: string,
         dataKey: string,
@@ -65,7 +65,7 @@ const createMockRedis = () => {
         store.set(sourceKey, source)
       }
     ),
-    rctfReplaceGraph: mock(
+    rctfReplaceGraph: vi.fn(
       async (
         updateKey: string,
         dataKey: string,
@@ -92,7 +92,7 @@ const createMockRedis = () => {
         store.set(sourceKey, source)
       }
     ),
-    rctfRateLimit: mock(
+    rctfRateLimit: vi.fn(
       async (_key: string, _limit: string, _ttlMs: string) => 0
     ),
   } as unknown as TypedRedis & {
@@ -122,13 +122,13 @@ const createMockDb = (
       : (scoreEventRows as Array<MockScoreEventRow>)
   const executedQueries: any[] = []
   const txMock = {
-    execute: mock(async (query: any) => {
+    execute: vi.fn(async (query: any) => {
       executedQueries.push(query)
       return []
     }),
-    update: mock((_table: any) => ({
-      set: mock((_values: any) => ({
-        where: mock(async (_condition: any) => {
+    update: vi.fn((_table: any) => ({
+      set: vi.fn((_values: any) => ({
+        where: vi.fn(async (_condition: any) => {
           executedQueries.push({ type: 'update' })
           return []
         }),
@@ -138,21 +138,21 @@ const createMockDb = (
 
   return {
     executedQueries,
-    select: mock((_selection: any) => {
-      const whereNode = mock((_condition: any) => ({
-        orderBy: mock(async (..._order: any[]) => getScoreEventRows()),
+    select: vi.fn((_selection: any) => {
+      const whereNode = vi.fn((_condition: any) => ({
+        orderBy: vi.fn(async (..._order: any[]) => getScoreEventRows()),
         // oxlint-disable-next-line unicorn/no-thenable -- this Drizzle query mock must remain promise-like
         then: (resolve: (rows: never[]) => unknown) =>
           Promise.resolve(resolve([])),
       }))
       return {
-        from: mock((_table: any) => ({
-          innerJoin: mock((..._join: any[]) => ({ where: whereNode })),
+        from: vi.fn((_table: any) => ({
+          innerJoin: vi.fn((..._join: any[]) => ({ where: whereNode })),
           where: whereNode,
         })),
       }
     }),
-    transaction: mock(async (fn: (tx: any) => Promise<void>) => {
+    transaction: vi.fn(async (fn: (tx: any) => Promise<void>) => {
       await fn(txMock)
     }),
   } as any

@@ -1,13 +1,14 @@
+import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { config } from '@rctf/config'
 import { challenges, createDatabase, type ChallengeData } from '@rctf/db'
-import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
+import { afterAll, beforeAll, describe, expect, test } from 'vitest'
 import { eq, sql } from 'drizzle-orm'
 
 const getDb = () => createDatabase(config.database.sql).db
 
 const MIGRATION_PATH = join(
-  import.meta.dir,
+  import.meta.dirname,
   '../../../../packages/db/migrations/0026_multi_flags.sql'
 )
 
@@ -42,7 +43,7 @@ const runMigration = async () => {
 }
 
 beforeAll(async () => {
-  migrationSql = await Bun.file(MIGRATION_PATH).text()
+  migrationSql = await readFile(MIGRATION_PATH, 'utf8')
 })
 
 afterAll(async () => {

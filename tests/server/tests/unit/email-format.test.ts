@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'bun:test'
+import { describe, expect, test } from 'vitest'
 import { formatEmailSender } from '../../../../apps/api/src/services/emails'
 
 describe('email formatting', () => {

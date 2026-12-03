@@ -1,10 +1,10 @@
-import { mock } from 'bun:test'
+import { vi } from 'vitest'
 
 process.env.RCTF_BASE_URL = 'http://localhost:9999'
 process.env.RCTF_SECRET_KEY = 'test-secret-key'
 process.env.LOG_LEVEL = 'silent'
 
-mock.module('@puppeteer/browsers', () => ({
+vi.mock('@puppeteer/browsers', () => ({
   Browser: {
     CHROME: 'chrome',
     FIREFOX: 'firefox',
@@ -47,6 +47,30 @@ const createMockBrowser = () => ({
   defaultBrowserContext: () => createMockBrowserContext(),
 })
 
-mock.module('puppeteer-core', () => ({
+vi.mock('puppeteer-core', () => ({
   launch: async () => createMockBrowser(),
 }))
+
+// matchers provided globally by bun:test that vitest doesn't ship
+import { expect } from 'vitest'
+
+expect.extend({
+  toBeString(received: unknown) {
+    return {
+      pass: typeof received === 'string',
+      message: () => `expected ${received} to be a string`,
+    }
+  },
+  toBeNumber(received: unknown) {
+    return {
+      pass: typeof received === 'number',
+      message: () => `expected ${received} to be a number`,
+    }
+  },
+  toBeBoolean(received: unknown) {
+    return {
+      pass: typeof received === 'boolean',
+      message: () => `expected ${received} to be a boolean`,
+    }
+  },
+})

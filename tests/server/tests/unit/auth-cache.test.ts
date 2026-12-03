@@ -1,5 +1,5 @@
 import { config } from '@rctf/config'
-import { describe, expect, mock, test } from 'bun:test'
+import { describe, expect, test } from 'vitest'
 import {
   checkLoginVerification,
   createLoginVerification,
@@ -18,8 +18,8 @@ const createMockRedis = () => {
 
   return {
     store,
-    get: mock(async (key: string) => store.get(key) ?? null),
-    set: mock(
+    get: vi.fn(async (key: string) => store.get(key) ?? null),
+    set: vi.fn(
       async (key: string, value: string, mode?: string, ttl?: number) => {
         store.set(key, value)
         if (mode === 'PX' && ttl !== undefined) {
@@ -28,13 +28,13 @@ const createMockRedis = () => {
         return 'OK'
       }
     ),
-    del: mock(async (key: string) => {
+    del: vi.fn(async (key: string) => {
       const existed = store.has(key)
       store.delete(key)
       expiries.delete(key)
       return existed ? 1 : 0
     }),
-    pttl: mock(async (key: string) => {
+    pttl: vi.fn(async (key: string) => {
       if (!store.has(key)) return -2
       const expiresAt = expiries.get(key)
       if (expiresAt === undefined) return -1

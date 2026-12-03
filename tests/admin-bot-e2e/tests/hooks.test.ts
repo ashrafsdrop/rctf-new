@@ -1,5 +1,5 @@
 import { createServer } from 'node:net'
-import { beforeAll, describe, expect, test } from 'bun:test'
+import { beforeAll, describe, expect, test } from 'vitest'
 import {
   browserManager,
   browsers,
