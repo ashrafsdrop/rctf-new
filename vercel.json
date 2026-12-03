@@ -1,0 +1,22 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "installCommand": "npm ci",
+  "buildCommand": "npm run build -w @rctf/web",
+  "outputDirectory": "apps/web/build",
+  "rewrites": [
+    { "source": "/api/(.*)", "destination": "/api/rctf" },
+    { "source": "/uploads/(.*)", "destination": "/api/rctf" },
+    { "source": "/((?!api/|uploads/).*)", "destination": "/index.html" }
+  ],
+  "functions": {
+    "api/rctf.ts": {
+      "maxDuration": 60
+    }
+  },
+  "crons": [
+    {
+      "path": "/api/internal/leaderboard/tick",
+      "schedule": "* * * * *"
+    }
+  ]
+}

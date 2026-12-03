@@ -114,7 +114,7 @@ const registerInternalRoutes = (app: Hono<AppEnv>): void => {
 
   // serverless leaderboard maintenance (cron/QStash target); the resident
   // worker is used instead on long-lived deployments
-  app.post('/api/internal/leaderboard/tick', async c => {
+  app.on(['POST', 'GET'], '/api/internal/leaderboard/tick', async c => {
     const auth = c.req.header('x-rctf-internal-secret')
     if (auth !== secret) {
       return c.text('forbidden', 403)

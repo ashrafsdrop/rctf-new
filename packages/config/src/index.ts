@@ -1,5 +1,5 @@
 import deepMerge from 'deepmerge'
-import { loadEnvConfig, loadFileConfigs } from './loader'
+import { loadEnvConfig, loadExtraConfig, loadFileConfigs } from './loader'
 import { normalizeConfig } from './normalize'
 import { ServerConfigSchema } from './types'
 
@@ -9,6 +9,6 @@ export * from './types'
 
 export const config = normalizeConfig(
   ServerConfigSchema.parse(
-    deepMerge.all([...loadFileConfigs(), loadEnvConfig()])
+    deepMerge.all([...loadFileConfigs(), loadExtraConfig(), loadEnvConfig()])
   )
 )

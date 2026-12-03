@@ -42,7 +42,9 @@ const loadFile = (filePath: string): ConfigLayer | undefined => {
   return undefined
 }
 
-const findConfigDir = (start: string = DEFAULT_SEARCH_ROOT): string => {
+const findConfigDir = (
+  start: string = DEFAULT_SEARCH_ROOT
+): string | undefined => {
   for (let current = path.resolve(start); ;) {
     const candidate = path.join(current, CONFIG_DIRECTORY_NAME)
     if (existsSync(candidate)) {
@@ -57,11 +59,16 @@ const findConfigDir = (start: string = DEFAULT_SEARCH_ROOT): string => {
     current = parent
   }
 
-  throw new Error('Could not infer a config directory')
+  // no rctf.d anywhere (e.g. serverless deployments configured purely via
+  // env vars / RCTF_EXTRA_CONFIG) is valid
+  return undefined
 }
 
 export const loadFileConfigs = (configPath?: string): ConfigLayer[] => {
   const basePath = configPath ?? process.env.RCTF_CONF_PATH ?? findConfigDir()
+  if (!basePath) {
+    return []
+  }
   const absolute = path.resolve(basePath)
 
   return readdirSync(absolute, { withFileTypes: true })
@@ -70,6 +77,17 @@ export const loadFileConfigs = (configPath?: string): ConfigLayer[] => {
     .sort((a, b) => a.localeCompare(b))
     .map(loadFile)
     .filter((config): config is ConfigLayer => config !== undefined)
+}
+
+// inline YAML layer for deployments without a config directory (Vercel);
+// applied after file layers but before env vars, so RCTF_* still wins
+export const loadExtraConfig = (): ConfigLayer => {
+  const raw = getEnvString('RCTF_EXTRA_CONFIG')
+  if (!raw) {
+    return {}
+  }
+  const parsed = yaml.parse(raw)
+  return (parsed ?? {}) as ConfigLayer
 }
 
 export const loadEnvConfig = (): ConfigLayer => {
