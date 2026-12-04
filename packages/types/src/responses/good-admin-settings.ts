@@ -7,6 +7,9 @@ export const AdminSettingsSchema = z.object({
   ctfName: example(z.optional(z.string()), 'rCTF').check(
     z.describe('Name of the CTF.')
   ),
+  registrationMode: example(z.optional(z.enum(['team', 'solo'])), 'team').check(
+    z.describe('Mode used for new registrations.')
+  ),
   homeContent: example(z.optional(z.string()), '# Welcome').check(
     z.describe('Markdown content shown on the home page.')
   ),

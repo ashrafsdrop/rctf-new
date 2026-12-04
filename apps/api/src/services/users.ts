@@ -101,6 +101,9 @@ export type CreateUserInternalResult =
       error: 'badKnownCtftimeId' | 'badKnownEmail' | 'badKnownName'
     }
 
+type NewUser = Pick<User, 'division' | 'email' | 'name' | 'ctftimeId'> &
+  Partial<Pick<User, 'isSolo'>>
+
 type CreateUserError = Extract<
   CreateUserInternalResult,
   { success: false }
@@ -129,7 +132,7 @@ const createUserErrorResponse = (
 
 export const createUserInternal = async (
   db: DatabaseClient,
-  user: Pick<User, 'division' | 'email' | 'name' | 'ctftimeId'>
+  user: NewUser
 ): Promise<CreateUserInternalResult> => {
   let created
 
@@ -166,7 +169,7 @@ export const createUserInternal = async (
 export const createUser = async (
   res: CreateUserResponseHelpers,
   db: DatabaseClient,
-  user: Pick<User, 'division' | 'email' | 'name' | 'ctftimeId'>
+  user: NewUser
 ): Promise<
   ReturnType<CreateUserResponseHelpers[keyof CreateUserResponseHelpers]>
 > => {
@@ -182,7 +185,7 @@ export const createUser = async (
 export const createUserV2 = async (
   res: CreateUserV2ResponseHelpers,
   db: DatabaseClient,
-  user: Pick<User, 'division' | 'email' | 'name' | 'ctftimeId'>
+  user: NewUser
 ): Promise<
   ReturnType<CreateUserV2ResponseHelpers[keyof CreateUserV2ResponseHelpers]>
 > => {
@@ -195,7 +198,11 @@ export const createUserV2 = async (
     createToken(TokenKind.Auth, result.userId),
     createToken(TokenKind.Team, result.userId),
   ])
-  return res.goodRegisterV2({ authToken, teamToken })
+  return res.goodRegisterV2({
+    authToken,
+    teamToken,
+    isSolo: user.isSolo ?? false,
+  })
 }
 
 export type UpdateUserResult =

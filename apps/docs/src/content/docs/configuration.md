@@ -65,6 +65,7 @@ The following environment variables are supported. They override values from con
 | `<yellow>RCTF_END_TIME</yellow>`              | `integer{:ts}` | Competition end time (Unix milliseconds)   |
 | `<yellow>RCTF_LOGIN_TIMEOUT</yellow>`         | `integer{:ts}` | Verification token expiry in milliseconds  |
 | `<yellow>RCTF_USER_MEMBERS</yellow>`          | `boolean{:ts}` | Enable team members feature                |
+| `<yellow>RCTF_REGISTRATION_MODE</yellow>`     | `string{:ts}`  | Default registration mode (`team` or `solo`) |
 | `<yellow>RCTF_CTFTIME_CLIENT_ID</yellow>`     | `string{:ts}`  | CTFtime OAuth client ID                    |
 | `<yellow>RCTF_CTFTIME_CLIENT_SECRET</yellow>` | `string{:ts}`  | CTFtime OAuth client secret                |
 
@@ -228,6 +229,7 @@ Division ACLs require an email provider. Disable CTFtime authentication when usi
 
 ```yaml
 registrationsEnabled: true
+registrationMode: team
 userMembers: true
 maxMembers: 50
 loginTimeout: 3600000
@@ -239,6 +241,7 @@ ctftime:
 | Field | Type | Default | Description |
 | --- | --- | --- | --- |
 | `<red>registrationsEnabled</red>` | `boolean{:ts}` | `true{:ts}` | Whether new registrations are allowed |
+| `<red>registrationMode</red>` | `string{:ts}` | `team{:ts}` | Default for the admin registration-mode setting (`team` or `solo`) |
 | `<red>userMembers</red>` | `boolean{:ts}` | `true{:ts}` | Enable team members feature |
 | `<red>maxMembers</red>` | `number{:ts}` | `50{:ts}` | Maximum members per team |
 | `<red>loginTimeout</red>` | `number{:ts}` | `3600000{:ts}` | Verification/CTFtime token expiry in milliseconds (1 hour) |

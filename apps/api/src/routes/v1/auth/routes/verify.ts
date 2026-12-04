@@ -33,6 +33,7 @@ authGroup.route(VerifyRoute, async ({ ctx, body, res }) => {
       email: pending.email,
       name: pending.name,
       ctftimeId: null,
+      isSolo: pending.isSolo,
     })
 
     if (!created.success) {

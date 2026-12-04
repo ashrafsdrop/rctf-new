@@ -17,6 +17,7 @@ usersGroup.route(GetUserSelfRoute, async ({ ctx, user, res }) => {
   return res.goodUserSelfData({
     ...fullUser,
     teamToken: teamToken,
+    isSolo: user.isSolo ?? false,
     allowedDivisions: allowedDivs,
     perms: user.perms,
   })

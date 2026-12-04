@@ -7,28 +7,30 @@
   type Props = {
     teamToken: string
     loginUrl: string
+    isSolo?: boolean
   }
 
-  let { teamToken, loginUrl }: Props = $props()
+  let { teamToken, loginUrl, isSolo = false }: Props = $props()
+  const tokenName = $derived(isSolo ? 'Account token' : 'Team token')
 </script>
 
 <Card
-  title="Save your team token"
+  title={isSolo ? 'Save your account token' : 'Save your team token'}
   description="You will need this token to log in again."
 >
   <team-token-card>
     <token-box>
       <box-header>
-        <span>Team token</span>
+        <span>{tokenName}</span>
         <Button
           variant="ghost"
           size="sm"
-          aria-label="Copy team token"
+          aria-label={`Copy ${tokenName.toLowerCase()}`}
           onclick={() =>
             copyText(
               teamToken,
-              'Team token copied to clipboard',
-              'Failed to copy team token'
+              `${tokenName} copied to clipboard`,
+              `Failed to copy ${tokenName.toLowerCase()}`
             )}
         >
           <IconCopy />
@@ -58,8 +60,8 @@
       <code>{loginUrl}</code>
     </token-box>
     <p>
-      Store your team token somewhere safe. It is the easiest way back into this
-      account.
+      Store your {isSolo ? 'account' : 'team'} token somewhere safe. It is the easiest
+      way back into this account.
     </p>
     <Button href="/" variant="secondary">
       <IconSignIn />

@@ -5,7 +5,6 @@
   import wordmarkDark from '$lib/assets/wordmark-dark.svg'
   import wordmarkLight from '$lib/assets/wordmark-light.svg'
   import NavigationButton from '$lib/components/navigation-button.svelte'
-  import NavigationCountdown from '$lib/components/navigation-countdown.svelte'
   import NavigationMobile from '$lib/components/navigation-mobile.svelte'
   import ThemeToggle from '$lib/components/theme-toggle.svelte'
   import {
@@ -186,7 +185,6 @@
   </nav-start>
 
   <nav-end>
-    <NavigationCountdown />
     {#if user && !isArchived}
       {@const currentUser = user}
       {#await import('$lib/components/navigation-team-stats.svelte') then { default: NavigationTeamStats }}

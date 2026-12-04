@@ -29,6 +29,9 @@ export const GoodUserSelfData = response('goodUserSelfData', {
     email: example(omitWhenNull(z.string()), 'team@osec.io').check(
       z.describe('Account email address, when set.')
     ),
+    isSolo: example(z.boolean(), false).check(
+      z.describe('Whether this account is a solo registration.')
+    ),
     ctftimeId: example(omitWhenNull(z.string()), '123456').check(
       z.describe('Linked CTFtime team ID, when present.')
     ),
@@ -44,7 +47,9 @@ export const GoodUserSelfData = response('goodUserSelfData', {
     ),
     solves: z.array(SolveSchema),
     teamToken: example(z.string(), '<team-token>').check(
-      z.describe('Token used to invite teammates to the team.')
+      z.describe(
+        'Login token for the account; in Team mode, it can also invite teammates.'
+      )
     ),
     allowedDivisions: example(z.array(z.string()), ['open']).check(
       z.describe('Divisions the team is allowed to switch to.')

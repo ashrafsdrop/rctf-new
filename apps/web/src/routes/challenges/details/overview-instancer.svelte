@@ -27,16 +27,13 @@
   import { useCurrentUser } from '$lib/query/user'
   import { toast } from '$lib/toast'
   import Button from '$lib/ui/button.svelte'
-  import Progress from '$lib/ui/progress.svelte'
   import Spinner from '$lib/ui/spinner.svelte'
   import { createAsyncAction } from '$lib/utils/async-action.svelte'
   import { copyText } from '$lib/utils/clipboard'
   import { formatEndpoint } from '$lib/utils/instancer'
-  import { formatCountdown } from '$lib/utils/time'
 
   interface Props {
     challengeId: string
-    instancerLifetime: number
     instancerExtendable: boolean
     instancerStoppable: boolean
     instancerActions: { id: string; label: string }[]
@@ -46,7 +43,6 @@
 
   let {
     challengeId,
-    instancerLifetime,
     instancerExtendable,
     instancerStoppable,
     instancerActions,
@@ -108,22 +104,6 @@
       ? queryKeys.adminChallengeInstance(challengeId)
       : queryKeys.challengeInstance(challengeId)
   )
-
-  let timeLeft = $derived(instanceQuery.data?.timeLeftMilliseconds ?? null)
-  $effect(() => {
-    if (
-      status !== InstanceStatus.RUNNING &&
-      status !== InstanceStatus.STARTING
-    ) {
-      return
-    }
-    const tick = setInterval(() => {
-      if (timeLeft !== null && timeLeft > 0) {
-        timeLeft = Math.max(0, timeLeft - 1000)
-      }
-    }, 1000)
-    return () => clearInterval(tick)
-  })
 
   async function start() {
     await instanceAction.run(
@@ -303,13 +283,6 @@
         </instancer-endpoint>
       {/each}
 
-      {#if timeLeft !== null}
-        <instancer-countdown>
-          <Progress value={timeLeft} max={instancerLifetime} />
-          <span>{formatCountdown(timeLeft)} remaining</span>
-        </instancer-countdown>
-      {/if}
-
       {#if hasActionRow}
         <instancer-actions>
           {#each instancerActions as action (action.id)}
@@ -471,20 +444,6 @@
         inline-size: 1rem;
         block-size: 1rem;
       }
-    }
-  }
-
-  instancer-countdown {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-3xs);
-    margin-block-start: auto;
-    --progress-height: var(--space-3xs);
-
-    span {
-      color: var(--foreground-l3);
-      font-size: var(--step--1);
-      text-align: center;
     }
   }
 

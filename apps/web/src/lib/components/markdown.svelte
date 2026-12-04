@@ -1,6 +1,5 @@
 <script lang="ts">
   import MarkdownAlert from '$lib/components/markdown-alert.svelte'
-  import MarkdownTimer from '$lib/components/markdown-timer.svelte'
   import {
     isAlertType,
     parseAlertContent,
@@ -26,8 +25,8 @@
 
   $effect(() => {
     void html
-    const instances = [
-      ...[...container.querySelectorAll('[data-alert]')].map(el => {
+    const instances = [...container.querySelectorAll('[data-alert]')].map(
+      el => {
         const type = getAlertType(el)
         const body = el.getAttribute('data-content') ?? ''
         return mount(MarkdownAlert, {
@@ -38,11 +37,8 @@
             parsedContent: type === 'connection' ? '' : parseAlertContent(body),
           },
         })
-      }),
-      ...[...container.querySelectorAll('[data-timer]')].map(el =>
-        mount(MarkdownTimer, { target: el })
-      ),
-    ]
+      }
+    )
     return () => instances.forEach(instance => unmount(instance))
   })
 </script>

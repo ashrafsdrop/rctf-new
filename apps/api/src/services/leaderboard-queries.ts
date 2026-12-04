@@ -1,7 +1,7 @@
 import { solves, users, type DatabaseClient } from '@rctf/db'
 import { takeUnique } from '@rctf/db/util'
 import { ChallengeScoringKind } from '@rctf/types'
-import { and, asc, desc, eq, sql } from 'drizzle-orm'
+import { and, asc, desc, eq, sql, type SQLWrapper } from 'drizzle-orm'
 import {
   leaderboardOrderSql,
   userIsPublicRankedSql,
@@ -63,13 +63,155 @@ const hydrateLeaderboardEntries = async (
   })
 }
 
+const createModeRankedUsers = (db: DatabaseClient, isSolo: boolean) =>
+  db.$with('mode_ranked_users').as(
+    db
+      .select({
+        id: users.id,
+        name: users.name,
+        score: users.score,
+        division: users.division,
+        createdAt: users.createdAt,
+        divisionRank: sql<number>`ROW_NUMBER() OVER (
+            PARTITION BY ${users.division}
+            ORDER BY ${users.globalRank} ASC NULLS LAST, ${users.createdAt} ASC, ${users.id} ASC
+          )::int`.as('division_rank'),
+        globalRank: sql<number>`ROW_NUMBER() OVER (
+            ORDER BY ${users.globalRank} ASC NULLS LAST, ${users.createdAt} ASC, ${users.id} ASC
+          )::int`.as('global_rank'),
+      })
+      .from(users)
+      .where(and(eq(users.banned, false), eq(users.isSolo, isSolo)))
+  )
+
+export const getModeRankForUser = async (
+  db: DatabaseClient,
+  userId: string,
+  isSolo: boolean
+) => {
+  const rankedUsers = createModeRankedUsers(db, isSolo)
+  return db
+    .with(rankedUsers)
+    .select({
+      score: rankedUsers.score,
+      globalRank: rankedUsers.globalRank,
+      divisionRank: rankedUsers.divisionRank,
+    })
+    .from(rankedUsers)
+    .where(eq(rankedUsers.id, userId))
+    .then(takeUnique)
+}
+
+const modeNameSearchFilter = (name: SQLWrapper, search: string) => {
+  const pattern = `%${search.toLowerCase().replace(/[\\%_]/g, '\\$&')}%`
+  return sql`(
+    lower(${name}::text) LIKE ${pattern} ESCAPE ${'\\'}
+    OR ${name} % ${search}
+    OR ${search} <% ${name}
+  )`
+}
+
+const getModeLeaderboardWithTotal = async (
+  db: DatabaseClient,
+  limit: number,
+  offset: number,
+  division: string | undefined,
+  isSolo: boolean
+) => {
+  const rankedUsers = createModeRankedUsers(db, isSolo)
+  const whereClause = division ? eq(rankedUsers.division, division) : undefined
+
+  const [totalRow, entries] = await Promise.all([
+    db
+      .with(rankedUsers)
+      .select({ count: sql<number>`count(*)::int` })
+      .from(rankedUsers)
+      .where(whereClause)
+      .then(takeUnique),
+    limit > 0
+      ? db
+          .with(rankedUsers)
+          .select({
+            id: rankedUsers.id,
+            name: rankedUsers.name,
+            score: rankedUsers.score,
+            division: rankedUsers.division,
+            divisionRank: rankedUsers.divisionRank,
+            globalRank: rankedUsers.globalRank,
+          })
+          .from(rankedUsers)
+          .where(whereClause)
+          .orderBy(asc(rankedUsers.globalRank))
+          .limit(limit)
+          .offset(offset)
+      : Promise.resolve([]),
+  ])
+
+  return {
+    total: totalRow?.count ?? 0,
+    leaderboard: await hydrateLeaderboardEntries(db, entries),
+  }
+}
+
+const searchModeLeaderboard = async (
+  db: DatabaseClient,
+  search: string,
+  limit: number,
+  offset: number,
+  division: string | undefined,
+  isSolo: boolean
+) => {
+  const rankedUsers = createModeRankedUsers(db, isSolo)
+  const whereClause = and(
+    modeNameSearchFilter(rankedUsers.name, search),
+    division ? eq(rankedUsers.division, division) : undefined
+  )
+
+  const [totalRow, entries] = await Promise.all([
+    db
+      .with(rankedUsers)
+      .select({ count: sql<number>`count(*)::int` })
+      .from(rankedUsers)
+      .where(whereClause)
+      .then(takeUnique),
+    db
+      .with(rankedUsers)
+      .select({
+        id: rankedUsers.id,
+        name: rankedUsers.name,
+        score: rankedUsers.score,
+        division: rankedUsers.division,
+        divisionRank: rankedUsers.divisionRank,
+        globalRank: rankedUsers.globalRank,
+      })
+      .from(rankedUsers)
+      .where(whereClause)
+      .orderBy(
+        sql`similarity(${rankedUsers.name}, ${search}) DESC`,
+        asc(rankedUsers.createdAt)
+      )
+      .limit(limit)
+      .offset(offset),
+  ])
+
+  return {
+    total: totalRow?.count ?? 0,
+    leaderboard: await hydrateLeaderboardEntries(db, entries),
+  }
+}
+
 export const searchLeaderboard = async (
   db: DatabaseClient,
   search: string,
   limit: number,
   offset: number,
-  division?: string
+  division?: string,
+  isSolo?: boolean
 ) => {
+  if (isSolo !== undefined) {
+    return searchModeLeaderboard(db, search, limit, offset, division, isSolo)
+  }
+
   const searchFilter = userNameSearchFilter(search)
 
   const whereClause = and(
@@ -140,8 +282,13 @@ export const getLeaderboardWithTotal = async (
   db: DatabaseClient,
   limit: number,
   offset: number,
-  division?: string
+  division?: string,
+  isSolo?: boolean
 ) => {
+  if (isSolo !== undefined) {
+    return getModeLeaderboardWithTotal(db, limit, offset, division, isSolo)
+  }
+
   const prepared = preparedLeaderboardQueries(db)
 
   const [totalRow, leaderboard] = await Promise.all([
@@ -168,11 +315,59 @@ export const getChallengeLeaderboardWithTotal = async (
   limit: number,
   offset: number,
   division?: string,
-  search?: string
+  search?: string,
+  isSolo?: boolean
 ) => {
   const challenge = await getChallenge(db, challengeId)
   if (!challenge) {
     return { total: 0, leaderboard: [] }
+  }
+
+  if (isSolo !== undefined) {
+    const rankedUsers = createModeRankedUsers(db, isSolo)
+    const whereClause = and(
+      division ? eq(rankedUsers.division, division) : undefined,
+      search ? modeNameSearchFilter(rankedUsers.name, search) : undefined
+    )
+    const solveJoin = and(
+      eq(solves.userid, rankedUsers.id),
+      eq(solves.challengeid, challengeId)
+    )
+    const orderBy =
+      scoringKindOf(challenge.data) === ChallengeScoringKind.DYNAMIC
+        ? [desc(solves.points), asc(solves.pointsUpdatedAt), asc(solves.userid)]
+        : [asc(solves.createdat), asc(solves.userid)]
+
+    const [totalRow, entries] = await Promise.all([
+      db
+        .with(rankedUsers)
+        .select({ count: sql<number>`count(*)::int` })
+        .from(rankedUsers)
+        .innerJoin(solves, solveJoin)
+        .where(whereClause)
+        .then(takeUnique),
+      db
+        .with(rankedUsers)
+        .select({
+          id: rankedUsers.id,
+          name: rankedUsers.name,
+          score: rankedUsers.score,
+          division: rankedUsers.division,
+          divisionRank: rankedUsers.divisionRank,
+          globalRank: rankedUsers.globalRank,
+        })
+        .from(rankedUsers)
+        .innerJoin(solves, solveJoin)
+        .where(whereClause)
+        .orderBy(...orderBy)
+        .limit(limit)
+        .offset(offset),
+    ])
+
+    return {
+      total: totalRow?.count ?? 0,
+      leaderboard: await hydrateLeaderboardEntries(db, entries),
+    }
   }
 
   const whereClause = and(
@@ -218,11 +413,12 @@ type LeaderboardFilters = {
   division?: string
   search?: string
   challenge?: string
+  isSolo: boolean
 }
 
 export const getLeaderboardWithFilters = (
   db: DatabaseClient,
-  { limit, offset, division, search, challenge }: LeaderboardFilters
+  { limit, offset, division, search, challenge, isSolo }: LeaderboardFilters
 ) => {
   if (challenge) {
     return getChallengeLeaderboardWithTotal(
@@ -231,13 +427,14 @@ export const getLeaderboardWithFilters = (
       limit,
       offset,
       division,
-      search
+      search,
+      isSolo
     )
   }
 
   if (search) {
-    return searchLeaderboard(db, search, limit, offset, division)
+    return searchLeaderboard(db, search, limit, offset, division, isSolo)
   }
 
-  return getLeaderboardWithTotal(db, limit, offset, division)
+  return getLeaderboardWithTotal(db, limit, offset, division, isSolo)
 }

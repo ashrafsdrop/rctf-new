@@ -615,7 +615,8 @@ export const getGraph = async (
   redis: TypedRedis,
   limit: number,
   offset: number,
-  division?: string
+  division?: string,
+  isSolo?: boolean
 ): Promise<Array<GraphEntry>> => {
   const topUsers = await db
     .select({
@@ -625,11 +626,21 @@ export const getGraph = async (
     })
     .from(users)
     .where(
-      division
-        ? sql`${userIsPublicRankedSql} AND ${users.division} = ${division}`
-        : userIsPublicRankedSql
+      isSolo === undefined
+        ? division
+          ? sql`${userIsPublicRankedSql} AND ${users.division} = ${division}`
+          : userIsPublicRankedSql
+        : and(
+            eq(users.banned, false),
+            eq(users.isSolo, isSolo),
+            division ? eq(users.division, division) : undefined
+          )
     )
-    .orderBy(leaderboardOrderSql)
+    .orderBy(
+      isSolo === undefined
+        ? leaderboardOrderSql
+        : sql`${users.globalRank} ASC NULLS LAST, ${users.createdAt} ASC, ${users.id} ASC`
+    )
     .limit(limit)
     .offset(offset)
 

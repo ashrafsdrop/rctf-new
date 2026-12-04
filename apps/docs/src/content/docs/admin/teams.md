@@ -4,7 +4,7 @@ description: Managing teams and users in rCTF.
 order: 3
 ---
 
-rCTF uses a team-based model where each team shares one login token. The admin panel gives you tools for viewing, searching, and managing teams.
+rCTF supports Team and Solo registration modes, configured under [runtime settings](/admin). Team accounts share one login token; Solo accounts are individual and cannot add team members. The admin panel gives you tools for viewing, searching, and managing accounts.
 
 ## Listing and searching teams
 

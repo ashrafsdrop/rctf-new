@@ -6,7 +6,7 @@ import usersGroup from '../group'
 
 usersGroup.route(GetUserSelfRouteV2, async ({ ctx, user, res }) => {
   const [fullUser, teamToken] = await Promise.all([
-    getFullUser(ctx.var.db, user),
+    getFullUser(ctx.var.db, user, true),
     createToken(TokenKind.Team, user.id),
   ])
   const allowedDivs = allowedDivisions({
@@ -17,6 +17,7 @@ usersGroup.route(GetUserSelfRouteV2, async ({ ctx, user, res }) => {
   return res.goodUserSelfDataV2({
     ...fullUser,
     teamToken: teamToken,
+    isSolo: user.isSolo ?? false,
     allowedDivisions: allowedDivs,
     perms: user.perms,
     banned: fullUser.banned ?? false,

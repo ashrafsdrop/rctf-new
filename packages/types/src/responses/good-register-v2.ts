@@ -10,7 +10,12 @@ export const GoodRegisterV2 = response('goodRegisterV2', {
       z.describe('Bearer token authenticating the new session.')
     ),
     teamToken: example(z.string(), '<team-token>').check(
-      z.describe('Token used to invite teammates to the team.')
+      z.describe(
+        'Login token for the account; in Team mode, it can also invite teammates.'
+      )
+    ),
+    isSolo: example(z.boolean(), false).check(
+      z.describe('Whether this registration created a solo account.')
     ),
   }),
 })

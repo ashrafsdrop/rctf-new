@@ -40,7 +40,17 @@ const supervise = (
       return
     }
 
-    const w = new Worker(workerUrl, { name })
+    const w =
+      workerExt === '.ts'
+        ? new Worker(
+            `void (async () => {
+              const { register } = await import('tsx/esm/api')
+              register()
+              await import(${JSON.stringify(workerUrl.href)})
+            })()`,
+            { eval: true, name }
+          )
+        : new Worker(workerUrl, { name })
     let closeHandled = false
 
     if (stableTimer) {

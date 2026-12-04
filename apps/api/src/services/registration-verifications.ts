@@ -11,6 +11,7 @@ type PendingRegistrationInput = {
   name: string
   email: string
   division: string
+  isSolo?: boolean
 }
 
 const table = pendingUserVerifications
@@ -35,6 +36,7 @@ export const createPendingRegistrationVerification = async (
     id: crypto.randomUUID(),
     token: newToken(),
     ...input,
+    isSolo: input.isSolo ?? false,
     email: input.email.toLowerCase(),
     createdAt: new Date().toISOString(),
     expiresAt: new Date(Date.now() + config.loginTimeout).toISOString(),

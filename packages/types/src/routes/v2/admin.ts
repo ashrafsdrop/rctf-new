@@ -746,6 +746,10 @@ const AdminSettingsUpdateBody = z.object({
       ctfName: example(z.nullish(z.string()), 'rCTF').check(
         z.describe('Public CTF name.')
       ),
+      registrationMode: example(
+        z.nullish(z.enum(['team', 'solo'])),
+        'team'
+      ).check(z.describe('Mode used for new registrations.')),
       homeContent: example(z.nullish(z.string()), '# Welcome').check(
         z.describe('Home page content in Markdown.')
       ),

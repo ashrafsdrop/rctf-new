@@ -53,6 +53,7 @@ An account with `settingsWrite` can change the following settings without restar
 | Setting           | Description                                 |
 | ----------------- | ------------------------------------------- |
 | CTF name          | Display name of the competition             |
+| Registration mode | Team or Solo for new registrations           |
 | CTF start time    | Competition start time                      |
 | CTF end time      | Competition end time                        |
 | Home content      | Home page markdown content                  |
@@ -65,3 +66,5 @@ An account with `settingsWrite` can change the following settings without restar
 These settings override values from the config files. Setting a value to `null{:ts}` reverts to the config file default.
 
 Start and end time overrides have to keep the start before the end. Runtime timing overrides are returned through the v2 client config.
+
+Registration mode applies only to new accounts. Team mode uses shared team accounts; Solo mode creates individual accounts and prevents them from adding team members. Existing accounts are not changed when the mode is switched.

@@ -16,6 +16,7 @@ export interface SponsorPayload {
 
 export interface AdminSettingsShape {
   ctfName?: string
+  registrationMode?: 'team' | 'solo'
   faviconUrl?: string
   startTime?: number
   endTime?: number
@@ -54,8 +55,14 @@ interface SponsorsGroup {
   dirty: boolean
 }
 
+interface RegistrationModeGroup {
+  value: 'team' | 'solo'
+  dirty: boolean
+}
+
 export interface SettingsFormState {
   ctfName: ScalarGroup
+  registrationMode: RegistrationModeGroup
   faviconUrl: ScalarGroup
   timing: TimingGroup
   logo: LogoGroup
@@ -66,6 +73,7 @@ export interface SettingsFormState {
 
 export interface SettingsPatch {
   ctfName?: string | null
+  registrationMode?: 'team' | 'solo' | null
   faviconUrl?: string | null
   startTime?: number | null
   endTime?: number | null
@@ -86,6 +94,16 @@ export function buildPatch(
     patch.ctfName = groupMatchesDefaults(state, 'ctfName', defaults)
       ? null
       : state.ctfName.value
+  }
+
+  if (state.registrationMode.dirty) {
+    patch.registrationMode = groupMatchesDefaults(
+      state,
+      'registrationMode',
+      defaults
+    )
+      ? null
+      : state.registrationMode.value
   }
 
   if (state.faviconUrl.dirty) {
@@ -218,6 +236,10 @@ export function initialFormState(
       value: overrides.ctfName ?? defaults.ctfName ?? '',
       dirty: false,
     },
+    registrationMode: {
+      value: overrides.registrationMode ?? defaults.registrationMode ?? 'team',
+      dirty: false,
+    },
     faviconUrl: {
       value: overrides.faviconUrl ?? defaults.faviconUrl ?? '',
       dirty: false,
@@ -257,6 +279,10 @@ export function groupMatchesDefaults(
   switch (key) {
     case 'ctfName':
       return form.ctfName.value === (defaults.ctfName ?? '')
+    case 'registrationMode':
+      return (
+        form.registrationMode.value === (defaults.registrationMode ?? 'team')
+      )
     case 'faviconUrl':
       return form.faviconUrl.value === (defaults.faviconUrl ?? '')
     case 'timing':
@@ -293,6 +319,7 @@ export function resetGroup<K extends keyof SettingsFormState>(
 
 const settingsGroupKeys = [
   'ctfName',
+  'registrationMode',
   'faviconUrl',
   'timing',
   'logo',

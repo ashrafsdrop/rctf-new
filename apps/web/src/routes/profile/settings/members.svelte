@@ -9,7 +9,7 @@
   import { apiRequest, showApiError } from '$lib/api'
   import { useApiForm } from '$lib/forms/use-api-form.svelte'
   import { queryKeys } from '$lib/query/keys'
-  import { useMembers } from '$lib/query/user'
+  import { useCurrentUser, useMembers } from '$lib/query/user'
   import { toast } from '$lib/toast'
   import Section from '$lib/ui/section.svelte'
   import Spinner from '$lib/ui/spinner.svelte'
@@ -24,7 +24,11 @@
   let { clientConfig }: Props = $props()
 
   const queryClient = useQueryClient()
-  const membersQuery = useMembers(() => clientConfig.userMembers)
+  const currentUserQuery = useCurrentUser()
+  const canManageMembers = $derived(
+    clientConfig.userMembers && currentUserQuery.data?.isSolo === false
+  )
+  const membersQuery = useMembers(() => canManageMembers)
 
   const members = $derived(membersQuery.data ?? [])
   const memberEmails = $derived(members.map(member => member.email))
@@ -70,7 +74,11 @@
   }
 </script>
 
-{#if clientConfig.userMembers}
+{#if clientConfig.userMembers && currentUserQuery.data?.isSolo}
+  <Section title="Solo account">
+    <p>This account is in Solo mode and cannot add team members.</p>
+  </Section>
+{:else if canManageMembers}
   <Section title="Team members">
     <members-settings>
       {#if membersQuery.isPending}

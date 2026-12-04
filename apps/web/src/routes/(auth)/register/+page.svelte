@@ -34,13 +34,19 @@
   let verifySent = $state(false)
   let ctftimeToken = $state<string | null>(null)
   let registeredTeamToken = $state<string | null>(null)
+  let registeredIsSolo = $state(false)
   let registeredLoginUrl = $state<string | null>(null)
   const ctftimeLoginAction = createAsyncAction()
+  const isSoloMode = $derived(clientConfig?.registrationMode === 'solo')
 
   const form = useApiForm(RegisterRouteV2, {
     onSuccess: response => {
       if (response.kind === GoodRegisterV2.kind) {
-        handleRegisterSuccess(response.data.authToken, response.data.teamToken)
+        handleRegisterSuccess(
+          response.data.authToken,
+          response.data.teamToken,
+          response.data.isSolo
+        )
       } else if (response.kind === GoodVerifySent.kind) {
         verifySent = true
       }
@@ -49,9 +55,14 @@
 
   const isPending = $derived(form.submitting || ctftimeLoginAction.pending)
 
-  function handleRegisterSuccess(authToken: string, teamToken: string) {
+  function handleRegisterSuccess(
+    authToken: string,
+    teamToken: string,
+    isSolo: boolean
+  ) {
     setToken(authToken)
     registeredTeamToken = teamToken
+    registeredIsSolo = isSolo
     registeredLoginUrl = buildLoginUrl(teamToken)
     toast.success('Account created successfully!')
     queryClient.invalidateQueries({ queryKey: queryKeys.userSelf })
@@ -138,6 +149,7 @@
     <TeamTokenCard
       teamToken={registeredTeamToken}
       loginUrl={registeredLoginUrl}
+      isSolo={registeredIsSolo}
     />
   {:else if verifySent}
     <Card
@@ -163,8 +175,10 @@
         {/if}
         <form onsubmit={handleSubmit}>
           <Field
-            label="Team name"
-            description="You can use a different name than your CTFtime team name."
+            label={isSoloMode ? 'Your name' : 'Team name'}
+            description={isSoloMode
+              ? 'Use your own name for your solo account.'
+              : 'You can use a different name than your CTFtime team name.'}
             error={form.errors.name}
           >
             {#snippet children({ id, describedBy })}
@@ -172,7 +186,9 @@
                 {id}
                 name="name"
                 type="text"
-                placeholder="Enter your team name"
+                placeholder={isSoloMode
+                  ? 'Enter your name'
+                  : 'Enter your team name'}
                 autocomplete="username"
                 autocorrect="off"
                 minlength={2}
@@ -202,22 +218,33 @@
     </Card>
   {:else}
     <Card
-      title="Register"
-      description="Create an account for {clientConfig.ctfName}"
+      title={isSoloMode ? 'Solo registration' : 'Register'}
+      description={isSoloMode
+        ? `Create your individual account for ${clientConfig.ctfName}`
+        : `Create a team account for ${clientConfig.ctfName}`}
     >
       <auth-page>
-        <p>Please register only one account per team.</p>
+        <p>
+          {isSoloMode
+            ? 'Each participant must register their own account.'
+            : 'Please register only one account per team.'}
+        </p>
         {#if form.errors._form}
           <p role="alert">{form.errors._form}</p>
         {/if}
         <form onsubmit={handleSubmit}>
-          <Field label="Team name" error={form.errors.name}>
+          <Field
+            label={isSoloMode ? 'Your name' : 'Team name'}
+            error={form.errors.name}
+          >
             {#snippet children({ id, describedBy })}
               <Input
                 {id}
                 name="name"
                 type="text"
-                placeholder="Enter your team name"
+                placeholder={isSoloMode
+                  ? 'Enter your name'
+                  : 'Enter your team name'}
                 autocomplete="username"
                 autocorrect="off"
                 minlength={2}

@@ -72,6 +72,14 @@ export const GoodClientConfigV2 = response('goodClientConfigV2', {
     registrationsEnabled: example(z.nullable(z.boolean()), true).check(
       z.describe('Whether registrations are open, or `null` when unset.')
     ),
+    registrationMode: example(
+      z.optional(z.enum(['team', 'solo'])),
+      'team'
+    ).check(
+      z.describe(
+        'Whether new registrations create solo or team accounts; defaults to Team when omitted.'
+      )
+    ),
     ctftime: z
       .nullable(
         z.object({

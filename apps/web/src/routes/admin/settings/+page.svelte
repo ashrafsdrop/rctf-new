@@ -111,6 +111,11 @@
     form.faviconUrl = resetGroup(defaults, 'faviconUrl')
   }
 
+  function resetRegistrationMode() {
+    if (!form || !defaults) return
+    form.registrationMode = resetGroup(defaults, 'registrationMode')
+  }
+
   function resetTiming() {
     if (!form || !defaults) return
     form.timing = resetGroup(defaults, 'timing')
@@ -308,6 +313,34 @@
                   markGroup('faviconUrl')
                 }}
               />
+            {/snippet}
+          </Field>
+        </group-body>
+      </settings-group>
+
+      <settings-group>
+        {@render groupHeader('Registration', resetRegistrationMode)}
+        <group-body>
+          <Field
+            label="Registration mode"
+            description="Solo creates one-person accounts; Team allows shared team accounts. Existing accounts are unchanged."
+          >
+            {#snippet children({ id, describedBy })}
+              <select
+                class="registration-mode-select"
+                {id}
+                aria-describedby={describedBy}
+                value={settingsForm.registrationMode.value}
+                onchange={e => {
+                  const value = e.currentTarget.value
+                  if (value !== 'team' && value !== 'solo') return
+                  settingsForm.registrationMode.value = value
+                  markGroup('registrationMode')
+                }}
+              >
+                <option value="team">Team</option>
+                <option value="solo">Solo</option>
+              </select>
             {/snippet}
           </Field>
         </group-body>
@@ -600,6 +633,16 @@
     background: var(--background-l1);
     border: 2px solid var(--border);
     border-radius: var(--radius-lg);
+  }
+
+  .registration-mode-select {
+    inline-size: 100%;
+    min-block-size: 2.5rem;
+    padding: var(--space-2xs) var(--space-xs);
+    color: var(--foreground);
+    background: var(--background-l2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
   }
 
   group-header {

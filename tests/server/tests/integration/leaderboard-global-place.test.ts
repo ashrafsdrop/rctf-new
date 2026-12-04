@@ -14,10 +14,15 @@ import {
 } from '../../../../apps/api/src/cache/leaderboard'
 import { getFullUser } from '../../../../apps/api/src/services/full-user'
 import {
+  getLeaderboardWithFilters,
   getLeaderboardWithTotal,
   searchLeaderboard,
 } from '../../../../apps/api/src/services/leaderboard-queries'
 import { calculateLeaderboard } from '../../../../apps/api/src/services/leaderboard-calculation'
+import {
+  getSettings,
+  updateSettings,
+} from '../../../../apps/api/src/services/settings'
 import { createRedis } from '../../../../apps/api/src/util/redis'
 import { clearDatabase } from '../../util'
 
@@ -33,7 +38,7 @@ afterEach(async () => {
 
 const insertUser = async (
   name: string = crypto.randomUUID(),
-  overrides?: { division?: string }
+  overrides?: { division?: string; isSolo?: boolean }
 ) => {
   const db = getDb()
   const id = crypto.randomUUID()
@@ -44,6 +49,7 @@ const insertUser = async (
     email: `${crypto.randomUUID()}@example.com`,
     division: overrides?.division ?? Object.keys(config.divisions)[0]!,
     perms: 0,
+    isSolo: overrides?.isSolo ?? false,
   })
 
   cleanups.push(async () => {
@@ -121,6 +127,86 @@ const computeAndCache = async () => {
 }
 
 describe('getLeaderboardWithTotal globalPlace', () => {
+  test('mode leaderboards include zero-score users and keep ranks mode-relative', async () => {
+    const soloUser = await insertUser('solo-ranked-entry', { isSolo: true })
+    const soloZeroUser = await insertUser('solo-zero-entry', { isSolo: true })
+    const teamUser = await insertUser('team-ranked-entry')
+    const challenge = await insertChallenge()
+
+    await insertSolve({
+      challengeId: challenge.id,
+      userId: soloUser.id,
+      createdAt: isoAt(T0),
+    })
+    await insertSolve({
+      challengeId: challenge.id,
+      userId: teamUser.id,
+      createdAt: isoAt(T1),
+    })
+
+    const { db, redis } = await computeAndCache()
+    const soloBoard = await getLeaderboardWithTotal(db, 10, 0, undefined, true)
+    const teamBoard = await getLeaderboardWithTotal(db, 10, 0, undefined, false)
+
+    expect(soloBoard.total).toBe(2)
+    expect(soloBoard.leaderboard.map(entry => entry.id)).toEqual([
+      soloUser.id,
+      soloZeroUser.id,
+    ])
+    expect(soloBoard.leaderboard.map(entry => entry.globalPlace)).toEqual([
+      1, 2,
+    ])
+    expect(soloBoard.leaderboard[1]!.score).toBe(0)
+    expect(teamBoard.total).toBe(1)
+    expect(teamBoard.leaderboard.map(entry => entry.id)).toEqual([teamUser.id])
+
+    const searchedSolo = await searchLeaderboard(
+      db,
+      'solo-zero-entry',
+      10,
+      0,
+      undefined,
+      true
+    )
+    expect(searchedSolo.leaderboard.map(entry => entry.id)).toContain(
+      soloZeroUser.id
+    )
+    expect(searchedSolo.leaderboard.map(entry => entry.id)).not.toContain(
+      teamUser.id
+    )
+
+    const challengeBoard = await getLeaderboardWithFilters(db, {
+      limit: 10,
+      offset: 0,
+      challenge: challenge.id,
+      isSolo: true,
+    })
+    expect(challengeBoard.leaderboard.map(entry => entry.id)).toEqual([
+      soloUser.id,
+    ])
+
+    const soloGraph = await getGraph(db, redis, 10, 0, undefined, true)
+    expect(soloGraph.map(entry => entry.id)).toEqual(
+      soloBoard.leaderboard.map(entry => entry.id)
+    )
+
+    const previousMode =
+      (await getSettings(db)).registrationMode ?? config.registrationMode
+    await updateSettings(db, { registrationMode: 'solo' })
+    try {
+      const storedSoloUser = await db
+        .select()
+        .from(users)
+        .where(eq(users.id, soloUser.id))
+        .then(rows => rows[0]!)
+      const fullUser = await getFullUser(db, storedSoloUser, true)
+      expect(fullUser.globalPlace).toBe(1)
+      expect(fullUser.divisionPlace).toBe(1)
+    } finally {
+      await updateSettings(db, { registrationMode: previousMode })
+    }
+  })
+
   test('globalPlace equals position for global leaderboard (no division filter)', async () => {
     const divisions = Object.keys(config.divisions)
     const userA = await insertUser('top-scorer', { division: divisions[0] })

@@ -35,7 +35,7 @@
 {:else if verifySent}
   <Card
     title="Recovery email sent"
-    description="Get a new team token sent to your email"
+    description="Get a new login token sent to your email"
   >
     <auth-page>
       <p>
@@ -51,7 +51,7 @@
 {:else}
   <Card
     title="Recover account"
-    description="Get a new team token sent to your email"
+    description="Get a new login token sent to your email"
   >
     <auth-page>
       <form onsubmit={form.submit}>

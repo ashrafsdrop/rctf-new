@@ -1,6 +1,7 @@
 import { config } from '@rctf/config'
 import { GetLeaderboardGraphRouteV2 } from '@rctf/types'
 import { getGraph } from '../../../../cache/leaderboard'
+import { getResolvedSettings } from '../../../../services/settings'
 import leaderboardGroup from '../group'
 
 leaderboardGroup.route(
@@ -22,12 +23,17 @@ leaderboardGroup.route(
       })
     }
 
+    const { registrationMode } = await getResolvedSettings(
+      ctx.var.db,
+      ctx.var.redis
+    )
     const graph = await getGraph(
       ctx.var.db,
       ctx.var.redis,
       limit,
       offset,
-      division
+      division,
+      registrationMode === 'solo'
     )
     return res.goodLeaderboardGraph({ graph })
   }

@@ -1,4 +1,11 @@
-import { index, pgTable, text, timestamp, unique } from 'drizzle-orm/pg-core'
+import {
+  boolean,
+  index,
+  pgTable,
+  text,
+  timestamp,
+  unique,
+} from 'drizzle-orm/pg-core'
 import { citext } from '../db-types'
 
 export const pendingUserVerifications = pgTable(
@@ -9,6 +16,7 @@ export const pendingUserVerifications = pgTable(
     name: citext('name').notNull(),
     email: text().notNull(),
     division: text().notNull(),
+    isSolo: boolean('is_solo').notNull().default(false),
     createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' })
       .defaultNow()
       .notNull(),

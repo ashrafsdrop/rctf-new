@@ -31,6 +31,7 @@ import {
   getUserByEmail,
   getUserByNameOrEmail,
 } from './users'
+import { getResolvedSettings } from './settings'
 
 type RegisterResponseHelpers = ResponseHelpers<
   [
@@ -85,7 +86,10 @@ type RegisterUserBody = {
   ctftimeToken?: string
 }
 
-type UserToCreate = Pick<User, 'division' | 'email' | 'name' | 'ctftimeId'>
+type UserToCreate = Pick<
+  User,
+  'division' | 'email' | 'name' | 'ctftimeId' | 'isSolo'
+>
 type RegisterResult = ReturnType<
   RegisterResponseHelpers[keyof RegisterResponseHelpers]
 >
@@ -105,7 +109,8 @@ const prepareRegistration = async (
   db: DatabaseClient,
   redis: TypedRedis,
   body: RegisterUserBody,
-  ip: string
+  ip: string,
+  registrationMode: 'team' | 'solo'
 ): Promise<PrepareRegistrationResult> => {
   if (!config.registrationsEnabled) {
     return { hasResult: true, response: res.badRegistrationsDisabled() }
@@ -159,6 +164,7 @@ const prepareRegistration = async (
       email: body.email,
       name: body.name,
       division: division,
+      isSolo: registrationMode === 'solo',
     })
 
     await sendVerificationEmail(
@@ -176,6 +182,7 @@ const prepareRegistration = async (
     email: body.email,
     name: body.name,
     ctftimeId: null,
+    isSolo: registrationMode === 'solo',
   }
 
   // Registration with ctftime
@@ -202,7 +209,15 @@ export const registerUser = async (
   body: RegisterUserBody,
   ip: string
 ): Promise<RegisterResult> => {
-  const prepared = await prepareRegistration(res, db, redis, body, ip)
+  const { registrationMode } = await getResolvedSettings(db, redis)
+  const prepared = await prepareRegistration(
+    res,
+    db,
+    redis,
+    body,
+    ip,
+    registrationMode
+  )
   if (prepared.hasResult) {
     return prepared.response
   }
@@ -217,7 +232,15 @@ export const registerUserV2 = async (
   body: RegisterUserBody,
   ip: string
 ): Promise<RegisterV2Result> => {
-  const prepared = await prepareRegistration(res, db, redis, body, ip)
+  const { registrationMode } = await getResolvedSettings(db, redis)
+  const prepared = await prepareRegistration(
+    res,
+    db,
+    redis,
+    body,
+    ip,
+    registrationMode
+  )
   if (prepared.hasResult) {
     return prepared.response
   }

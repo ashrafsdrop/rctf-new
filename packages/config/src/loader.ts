@@ -14,7 +14,7 @@ const CONFIG_DIRECTORY_NAME = 'rctf.d'
 const CURRENT_DIR: string =
   typeof __dirname !== 'undefined'
     ? __dirname
-    : import.meta.dirname ?? path.dirname(fileURLToPath(import.meta.url))
+    : (import.meta.dirname ?? path.dirname(fileURLToPath(import.meta.url)))
 const DEFAULT_SEARCH_ROOT = path.resolve(CURRENT_DIR, '../../')
 
 const optionalObjectFrom = (entries: Array<[string, unknown | undefined]>) => {
@@ -153,6 +153,7 @@ export const loadEnvConfig = (): ConfigLayer => {
     ['origin', getEnvString('RCTF_ORIGIN')],
     ['ctftime', ctftime],
     ['userMembers', getEnvBoolean('RCTF_USER_MEMBERS')],
+    ['registrationMode', getEnvString('RCTF_REGISTRATION_MODE')],
     ['homeContent', getEnvString('RCTF_HOME_CONTENT')],
     ['ctfName', getEnvString('RCTF_NAME')],
     ['meta', meta],

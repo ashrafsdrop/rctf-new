@@ -4,7 +4,7 @@ import { createMember } from '../../../../services/members'
 import usersGroup from '../group'
 
 usersGroup.route(CreateMemberRoute, async ({ ctx, res, body, user }) => {
-  if (!config.userMembers) {
+  if (!config.userMembers || user.isSolo) {
     return res.badEndpoint()
   }
   return await createMember(

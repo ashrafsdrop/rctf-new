@@ -23,12 +23,7 @@ interface AlertToken {
 }
 
 const nonce = crypto.randomUUID()
-const HYDRATION_ATTRS = [
-  'data-alert',
-  'data-type',
-  'data-content',
-  'data-timer',
-]
+const HYDRATION_ATTRS = ['data-alert', 'data-type', 'data-content']
 
 const escapeAttribute = (text: string) =>
   text
@@ -68,7 +63,6 @@ const alert: TokenizerAndRendererExtension = {
 
 const TIMER_TAG = String.raw`<timer\s*/?>(?:</timer>)?`
 const TIMER_BLOCK = new RegExp(String.raw`^${TIMER_TAG}[ \t]*(?:\n+|$)`, 'i')
-const timerPlaceholder = `<div data-timer data-nonce="${nonce}"></div>`
 
 const timer: TokenizerAndRendererExtension = {
   name: 'timer',
@@ -78,7 +72,7 @@ const timer: TokenizerAndRendererExtension = {
     const match = TIMER_BLOCK.exec(src)
     return match ? { type: 'timer', raw: match[0] } : undefined
   },
-  renderer: () => timerPlaceholder,
+  renderer: () => '',
 }
 
 const FENCED_CODE =

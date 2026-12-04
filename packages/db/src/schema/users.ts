@@ -20,6 +20,7 @@ export const users = pgTable(
     email: text(),
     division: text().notNull(),
     perms: integer().notNull(),
+    isSolo: boolean('is_solo').notNull().default(false),
     ctftimeId: text('ctftime_id'),
     createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' })
       .defaultNow()

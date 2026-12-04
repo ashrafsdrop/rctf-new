@@ -3,6 +3,7 @@ import { GetLeaderboardWithGraphRoute } from '@rctf/types'
 import { getGraphForEntries } from '../../../../cache/leaderboard'
 import { getLeaderboardWithFilters } from '../../../../services/leaderboard-queries'
 import { rateLimitSearch } from '../../../../services/rate-limit'
+import { getResolvedSettings } from '../../../../services/settings'
 import leaderboardGroup from '../group'
 
 leaderboardGroup.route(
@@ -35,12 +36,17 @@ leaderboardGroup.route(
       }
     }
 
+    const { registrationMode } = await getResolvedSettings(
+      ctx.var.db,
+      ctx.var.redis
+    )
     const { total, leaderboard } = await getLeaderboardWithFilters(ctx.var.db, {
       limit,
       offset,
       division,
       search,
       challenge,
+      isSolo: registrationMode === 'solo',
     })
     const graph = await getGraphForEntries(
       ctx.var.db,

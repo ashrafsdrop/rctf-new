@@ -32,6 +32,7 @@
   let emailSet = $state(false)
   let verified = $state(false)
   let registeredTeamToken = $state<string | null>(null)
+  let registeredIsSolo = $state(false)
   let registeredLoginUrl = $state<string | null>(null)
   const verifyAction = createAsyncAction()
 
@@ -89,6 +90,7 @@
         if (response.kind === GoodRegisterV2.kind) {
           setToken(response.data.authToken)
           registeredTeamToken = response.data.teamToken
+          registeredIsSolo = response.data.isSolo
           registeredLoginUrl = buildLoginUrl(response.data.teamToken)
           toast.success('Verified successfully!')
           queryClient.invalidateQueries({ queryKey: queryKeys.userSelf })
@@ -125,6 +127,7 @@
   <TeamTokenCard
     teamToken={registeredTeamToken}
     loginUrl={registeredLoginUrl}
+    isSolo={registeredIsSolo}
   />
 {:else if emailSet}
   <Card title="Email verified">

@@ -11,6 +11,7 @@ export interface EditableSponsor {
 
 export interface EditableSettings {
   ctfName?: string
+  registrationMode?: 'team' | 'solo'
   homeContent?: string
   startTime?: number
   endTime?: number

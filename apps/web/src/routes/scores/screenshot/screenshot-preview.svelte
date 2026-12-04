@@ -304,7 +304,7 @@
     {/each}
   </team-list>
 
-  <powered-by>Powered by rCTF</powered-by>
+  <powered-by>Powered by 0xagun</powered-by>
 </screenshot-preview>
 
 <style>

@@ -5,6 +5,7 @@ import {
   searchLeaderboard,
 } from '../../../../services/leaderboard-queries'
 import { rateLimitSearch } from '../../../../services/rate-limit'
+import { getResolvedSettings } from '../../../../services/settings'
 import leaderboardGroup from '../group'
 
 leaderboardGroup.route(
@@ -31,13 +32,34 @@ leaderboardGroup.route(
         return res.badRateLimit({ timeLeft })
       }
 
+      const { registrationMode } = await getResolvedSettings(
+        ctx.var.db,
+        ctx.var.redis
+      )
       return res.goodLeaderboardV2(
-        await searchLeaderboard(ctx.var.db, search, limit, offset, division)
+        await searchLeaderboard(
+          ctx.var.db,
+          search,
+          limit,
+          offset,
+          division,
+          registrationMode === 'solo'
+        )
       )
     }
 
+    const { registrationMode } = await getResolvedSettings(
+      ctx.var.db,
+      ctx.var.redis
+    )
     return res.goodLeaderboardV2(
-      await getLeaderboardWithTotal(ctx.var.db, limit, offset, division)
+      await getLeaderboardWithTotal(
+        ctx.var.db,
+        limit,
+        offset,
+        division,
+        registrationMode === 'solo'
+      )
     )
   }
 )

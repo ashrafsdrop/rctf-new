@@ -3,6 +3,8 @@ import { challenges, scoreEvents, users } from '@rctf/db'
 import { takeUnique } from '@rctf/db/util'
 import { and, asc, eq, gt, inArray } from 'drizzle-orm'
 import { getDynamicScoresForUsers, getUserChallengeSolves } from './challenges'
+import { getModeRankForUser } from './leaderboard-queries'
+import { getResolvedSettings } from './settings'
 import { getUser } from './users'
 
 export type SolveData = {
@@ -34,7 +36,8 @@ export type FullUser = Omit<User, 'email' | 'ctftimeId'> & {
 
 export const getFullUser = async (
   db: DatabaseClient,
-  user: User
+  user: User,
+  modeAwareRank = false
 ): Promise<FullUser> => {
   const [solves, freshRanks, dynamicScoresByUser] = await Promise.all([
     getUserChallengeSolves(db, user.id),
@@ -49,6 +52,17 @@ export const getFullUser = async (
       .then(takeUnique),
     getDynamicScoresForUsers(db, [user.id]),
   ])
+  let modeRanks: Awaited<ReturnType<typeof getModeRankForUser>> | undefined
+  if (modeAwareRank) {
+    const { registrationMode } = await getResolvedSettings(db)
+    if ((user.isSolo ?? false) === (registrationMode === 'solo')) {
+      modeRanks = await getModeRankForUser(
+        db,
+        user.id,
+        registrationMode === 'solo'
+      )
+    }
+  }
 
   const challengeIds = solves.map(item => item.solve.challengeid)
   const challengeScores = new Map<
@@ -103,8 +117,12 @@ export const getFullUser = async (
     email: user.email ?? null,
     ctftimeId: user.ctftimeId ?? null,
     score: freshRanks?.score ?? 0,
-    globalPlace: freshRanks?.globalRank ?? null,
-    divisionPlace: freshRanks?.divisionRank ?? null,
+    globalPlace: modeAwareRank
+      ? (modeRanks?.globalRank ?? null)
+      : (freshRanks?.globalRank ?? null),
+    divisionPlace: modeAwareRank
+      ? (modeRanks?.divisionRank ?? null)
+      : (freshRanks?.divisionRank ?? null),
     dynamicScores: dynamicScoresByUser.get(user.id) ?? [],
     solves: solves.map(item => {
       const challScore = challengeScores.get(item.solve.challengeid)

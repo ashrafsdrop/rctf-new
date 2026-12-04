@@ -33,6 +33,7 @@ authGroup.route(VerifyRouteV2, async ({ ctx, body, res }) => {
       email: pending.email,
       name: pending.name,
       ctftimeId: null,
+      isSolo: pending.isSolo,
     })
 
     if (!created.success) {
@@ -49,7 +50,11 @@ authGroup.route(VerifyRouteV2, async ({ ctx, body, res }) => {
       createToken(TokenKind.Auth, created.userId),
       createToken(TokenKind.Team, created.userId),
     ])
-    return res.goodRegisterV2({ authToken, teamToken })
+    return res.goodRegisterV2({
+      authToken,
+      teamToken,
+      isSolo: pending.isSolo,
+    })
   }
 
   const [kind, data] = result

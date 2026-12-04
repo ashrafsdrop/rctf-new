@@ -19,6 +19,7 @@ import { describe, expect, it } from 'vitest'
 function cleanState(): SettingsFormState {
   return {
     ctfName: { value: '', dirty: false },
+    registrationMode: { value: 'team', dirty: false },
     faviconUrl: { value: '', dirty: false },
     timing: { startTime: null, endTime: null, dirty: false },
     logo: { light: '', dark: '', dirty: false },
@@ -51,6 +52,19 @@ describe('buildPatch', () => {
     const state = cleanState()
     state.ctfName = { value: 'rCTF', dirty: true }
     expect(buildPatch(state, { ctfName: 'rCTF' })).toEqual({ ctfName: null })
+  })
+
+  it('sends the selected registration mode and clears it when reset', () => {
+    const state = cleanState()
+    state.registrationMode = { value: 'solo', dirty: true }
+    expect(buildPatch(state, { registrationMode: 'team' })).toEqual({
+      registrationMode: 'solo',
+    })
+
+    state.registrationMode = { value: 'team', dirty: true }
+    expect(buildPatch(state, { registrationMode: 'team' })).toEqual({
+      registrationMode: null,
+    })
   })
 
   it('assembles a mixed patch of edits, resets, and untouched fields', () => {
@@ -440,10 +454,11 @@ describe('clearDirty', () => {
 describe('initialFormState', () => {
   it('seeds each field from the override, falling back to the default', () => {
     const state = initialFormState(
-      { ctfName: 'osec CTF' },
-      { ctfName: 'rCTF', faviconUrl: '/fav.ico' }
+      { ctfName: 'osec CTF', registrationMode: 'solo' },
+      { ctfName: 'rCTF', registrationMode: 'team', faviconUrl: '/fav.ico' }
     )
     expect(state.ctfName).toEqual({ value: 'osec CTF', dirty: false })
+    expect(state.registrationMode).toEqual({ value: 'solo', dirty: false })
     expect(state.faviconUrl).toEqual({ value: '/fav.ico', dirty: false })
   })
 })

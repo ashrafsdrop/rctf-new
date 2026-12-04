@@ -109,13 +109,13 @@
       {#if loginLinkSupplied}
         <p role="status">
           {replacingSession
-            ? 'This link contains a team token. Click Login to replace your current session.'
-            : 'This link contains a team token. Click Login to confirm that you want to sign in.'}
+            ? 'This link contains a login token. Click Login to replace your current session.'
+            : 'This link contains a login token. Click Login to confirm that you want to sign in.'}
         </p>
       {/if}
       <form onsubmit={handleSubmit}>
         <Field
-          label="Team token"
+          label="Login token"
           error={form.errors.teamToken ?? form.errors._form}
         >
           {#snippet children({ id, describedBy })}
@@ -123,7 +123,7 @@
               {id}
               name="teamToken"
               type="password"
-              placeholder="Enter your team token"
+              placeholder="Enter your login token"
               autocomplete="current-password"
               required
               aria-describedby={describedBy}
@@ -136,7 +136,7 @@
           {/snippet}
         </Field>
         {#if clientConfig.emailEnabled}
-          <p><a href="/recover">Lost your team token?</a></p>
+          <p><a href="/recover">Lost your login token?</a></p>
         {/if}
         <Button type="submit" disabled={isPending}>
           {#if isPending}

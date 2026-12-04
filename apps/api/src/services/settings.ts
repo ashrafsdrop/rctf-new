@@ -78,6 +78,7 @@ export async function updateSettings(
 export function getConfigDefaults(): EditableSettings {
   return {
     ctfName: config.ctfName,
+    registrationMode: config.registrationMode,
     homeContent: config.homeContent,
     startTime: config.startTime,
     endTime: config.endTime,
@@ -92,6 +93,7 @@ export function getConfigDefaults(): EditableSettings {
 export function resolveSettings(overrides: EditableSettings) {
   return {
     ctfName: overrides.ctfName ?? config.ctfName,
+    registrationMode: overrides.registrationMode ?? config.registrationMode,
     homeContent: overrides.homeContent ?? config.homeContent,
     startTime: overrides.startTime ?? config.startTime,
     endTime: overrides.endTime ?? config.endTime,

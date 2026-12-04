@@ -72,7 +72,6 @@
       <Section title="Instancer">
         <ChallengeDetailsOverviewInstancer
           challengeId={challenge.id}
-          instancerLifetime={challenge.instancerLifetime}
           instancerExtendable={challenge.instancerExtendable}
           instancerStoppable={challenge.instancerStoppable}
           instancerActions={challenge.instancerActions}
