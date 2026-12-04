@@ -12,11 +12,5 @@
     "api/rctf.ts": {
       "maxDuration": 60
     }
-  },
-  "crons": [
-    {
-      "path": "/api/internal/leaderboard/tick",
-      "schedule": "* * * * *"
-    }
-  ]
+  }
 }

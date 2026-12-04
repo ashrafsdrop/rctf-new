@@ -11,19 +11,19 @@ Vercel
 ├─ static SPA ........ apps/web (adapter-static output, served as-is)
 ├─ api/rctf.ts ....... the whole Hono API as one Node 22 function
 │                      (rewrites: /api/* and /uploads/*)
-├─ cron (Pro) ........ GET /api/internal/leaderboard/tick every minute
+├─ external scheduler . POST /api/internal/leaderboard/tick every minute
 └─ external services . PostgreSQL, Redis, object storage, admin-bot,
                        docker-instancer / k8s-operator (self-hosted)
 ```
 
 ## Prerequisites
 
-| Service | Notes |
-|---|---|
-| PostgreSQL | managed (Neon/Supabase/RDS…). Migrations run once, out-of-band |
-| Redis | managed. Must accept TCP (ioredis); rate limits, caches, Lua scripts |
-| Object storage | `uploads/s3`, `uploads/r2` or `uploads/gcs` provider — **the local disk provider cannot persist on serverless** |
-| Admin-bot + instancer | unchanged, stay self-hosted (need Docker/browsers) |
+| Service               | Notes                                                                                                           |
+| --------------------- | --------------------------------------------------------------------------------------------------------------- |
+| PostgreSQL            | managed (Neon/Supabase/RDS…). Migrations run once, out-of-band                                                  |
+| Redis                 | managed. Must accept TCP (ioredis); rate limits, caches, Lua scripts                                            |
+| Object storage        | `uploads/s3`, `uploads/r2` or `uploads/gcs` provider — **the local disk provider cannot persist on serverless** |
+| Admin-bot + instancer | unchanged, stay self-hosted (need Docker/browsers)                                                              |
 
 ## Environment variables (Vercel project settings)
 
@@ -57,8 +57,8 @@ The function entry pins `RCTF_DATABASE_MIGRATE=never` automatically.
 ## Deploy
 
 1. Push this branch to GitHub.
-2. Import the repo in Vercel (framework preset: *Other*). `vercel.json`
-   drives everything: `npm ci` + web build, static output, rewrites, cron.
+2. Import the repo in Vercel (framework preset: _Other_). `vercel.json`
+   drives the install, web build, static output, and API rewrites.
 3. Set the environment variables above.
 4. Deploy.
 
@@ -67,13 +67,14 @@ register/login flows, and the scoreboard.
 
 ## Leaderboard maintenance
 
-- **Vercel Pro**: the bundled cron hits `/api/internal/leaderboard/tick`
-  every minute; the handler acquires the same advisory leader lock the
-  resident worker uses, drains the durable `leaderboard:recompute` Redis
-  list and refreshes materialized ranks + graph cache.
-- **Hobby plan**: bundled crons may run only once per day — configure an
-  external scheduler (QStash, cron-job.org) to `POST` the tick endpoint
-  every minute, or remove the `crons` block from `vercel.json`.
+Vercel Hobby doesn't allow the every-minute cron needed to keep leaderboard
+scores and graph data fresh. Configure an external scheduler (for example,
+cron-job.org) to `POST` `https://<your-domain>/api/internal/leaderboard/tick`
+every minute, with the `x-rctf-internal-secret` header set to the same value
+as `RCTF_INTERNAL_SECRET` in Vercel. The endpoint acquires the same advisory
+leader lock the resident worker uses, drains the durable
+`leaderboard:recompute` Redis list, and refreshes materialized ranks and graph
+cache. The endpoint returns `403` if the header is missing or incorrect.
 
 ## Admin-bot / challenge instancing
 
@@ -84,15 +85,15 @@ run inside serverless functions). Deploy them from `deploy/admin-bot` and
 
 ## Known limitations (vs the Docker/Bun deployment)
 
-| Limitation | Detail |
-|---|---|
-| Request body ≈ 4.5 MB | Vercel function limit; large challenge attachments should be re-hosted or uploaded directly to object storage. Avatar (≤1 MB) unaffected. |
-| Local upload provider | Non-persistent FS — use s3/r2/gcs providers |
-| Function duration | 60s (`maxDuration` in vercel.json); flag submits are ms-scale, leaderboard ticks run under the advisory lock |
-| Resident leaderboard worker | Not started on Vercel; replaced by the tick endpoint (identical lock + state model) |
-| `tests/dynamic-scoring`, `tests/test-against-v1` | Full-stack Docker suites, still Bun-based; run via their compose stacks as CI jobs (not part of the Vercel build) |
-| Vercel Hobby limits | Cron precision (above), bandwidth 100 GB, function timeouts — a real competition wants Pro |
-| Cold starts | First request after idle pays module init (pg pool, redis, provider SDKs); a few hundred ms typical |
+| Limitation                                       | Detail                                                                                                                                    |
+| ------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| Request body ≈ 4.5 MB                            | Vercel function limit; large challenge attachments should be re-hosted or uploaded directly to object storage. Avatar (≤1 MB) unaffected. |
+| Local upload provider                            | Non-persistent FS — use s3/r2/gcs providers                                                                                               |
+| Function duration                                | 60s (`maxDuration` in vercel.json); flag submits are ms-scale, leaderboard ticks run under the advisory lock                              |
+| Resident leaderboard worker                      | Not started on Vercel; replaced by the tick endpoint (identical lock + state model)                                                       |
+| `tests/dynamic-scoring`, `tests/test-against-v1` | Full-stack Docker suites, still Bun-based; run via their compose stacks as CI jobs (not part of the Vercel build)                         |
+| Vercel Hobby limits                              | Cron precision (above), bandwidth 100 GB, function timeouts — a real competition wants Pro                                                |
+| Cold starts                                      | First request after idle pays module init (pg pool, redis, provider SDKs); a few hundred ms typical                                       |
 
 ## Local development (no Bun)
 
